@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>L cam balkon projesi</title>
-<meta name="claude:search" content="L şeklinde katlanır cam balkonun üç boyutlu görünümü, teknik çizimleri, kesim listesi ve müşteriye verilecek A4 çıktısı. Kişi ölçüleri ve profil paylarını değiştirir, cama menfez ve kombi baca deliği ekler, kanatları açıp kapatır, cam ve profil boylarını okur ya da indirir. Antrasit profil, manzaralı balkon sahnesi, koyu zeminde kırmızı ölçü çizgileri. Cam balkon hesaplama, imalat föyü, balcony glazing configurator.">
+<title>Gold cam balkon programı</title>
+<meta name="claude:search" content="Gold serisi katlanır cam balkon programı: düz, L, U, cumba ve açılı balkon. Üç boyutlu görünüm, teknik çizim, kesim listesi ve müşteriye verilecek A4 çıktısı. Kişi ölçüleri, rengi, seriyi ve profil paylarını değiştirir, işleri kaydeder, cama menfez ve kombi baca deliği ekler, kanatları açıp kapatır, cam ve profil boylarını okur ya da indirir. Antrasit profil, manzaralı balkon sahnesi, koyu zeminde kırmızı ölçü çizgileri. Cam balkon hesaplama, imalat föyü, balcony glazing configurator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1d2022);--ink:light-dark(#22272a,#eef0ef);--soluk:light-dark(#5a6266,#aab1b3);--cizgi:light-dark(#d5d8d9,#43494c);--alan:light-dark(#f1f1ef,#292d2f);--vurgu:light-dark(#c92f17,#ff7d68);--kor:#383e42;--kor2:#2b3033}
@@ -19,7 +19,7 @@ p{margin:0;max-width:68ch}[hidden]{display:none!important}
 .kor{background:var(--kor);color:#f3f4f3}
 header{background:var(--kor);color:#f3f4f3;padding:22px max(5vw,16px) 20px}
 header .ic{display:flex;flex-wrap:wrap;gap:8px 40px;align-items:end;justify-content:space-between}
-header p{color:#d5d9da}
+header p{color:#d5d9da}header .prg{flex-basis:100%;font-weight:600;color:#fff}
 #sahne{position:relative;height:clamp(430px,68vh,760px);background:#8fbfe0;overflow:hidden}
 #sahne canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-4px}
 #sahne canvas:active{cursor:grabbing}
@@ -86,16 +86,23 @@ textarea{font:400 16px/1.4 Barlow,sans-serif;width:100%;min-height:84px;padding:
 .sayfa .kutu{display:grid;grid-template-columns:1fr 1fr;gap:0 10mm}.sayfa dl{margin:0}.sayfa dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--cizgi);padding:5px 0}.sayfa dt{color:var(--soluk)}.sayfa dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
 .sayfa .topl{font-size:20px}.sayfa .notlar{white-space:pre-wrap;overflow-wrap:anywhere}.sayfa .imza{display:grid;grid-template-columns:1fr 1fr;gap:20mm;margin-top:auto;padding-top:13mm}.sayfa .imza span{border-top:1px solid #1d2224;padding-top:5px}
 .sayfa .alt{color:var(--soluk);font-size:13px;margin-top:auto;padding-top:14px}.sayfa .imza+.alt{margin-top:0}.sayfa svg{min-width:0!important;color:#5b6468}.sayfa svg text{fill:#1d2224}.sayfa svg .ol{fill:#b52610}.sayfa svg .sol{fill:#525a5e}.sayfa .olcu{stroke:#c92f17}.sayfa .kasa,.sayfa .dolu{fill:#b9c0c3;stroke:#22272a}.sayfa .baza{fill:#dfe3e4;stroke:#22272a}.sayfa .cam{fill:#8fd3c1;stroke:#2b6f5f}.sayfa .camy{fill:#e4f4ef;stroke:#2b6f5f}.sayfa .parla,.sayfa .acikk,.sayfa .yay{stroke:#2b6f5f}.sayfa .poz{fill:#22272a}.sayfa svg .pozy{fill:#fff}.sayfa .kol{fill:#22272a}.sayfa .delik{fill:#fff;stroke:#22272a}.sayfa .ince2{stroke:#22272a}.sayfa .boru{fill:#0001;stroke:#22272a}.sayfa .eksen{stroke:#c92f17}.sayfa .duvar,.sayfa .tarali{stroke:#5b6468}
-.sayfa .dcl{gap:8mm}.sayfa .dc{flex:0 0 43mm}.sayfa .scroll{overflow:visible}.sayfa figcaption p{color:#525a5e}.sayfa thead{display:table-header-group}
+.ara{fill:#14171a;stroke:#fff;stroke-width:.6}.citad{fill:#c9cfd1;stroke:#fff;stroke-width:1}.yon{fill:none;stroke:#fff;stroke-width:1.6}.sayfa .yon{stroke:#22272a}
+.sayfa .pln svg{max-height:90mm}.sayfa .grn svg{max-height:116mm}.sayfa .kisa img{height:41mm}.sayfa p{max-width:none}.sayfa .orta td{font-size:14.5px;padding-block:5px}.sayfa .aks td{font-size:13px;padding-block:4px}.sayfa .kucuk td{font-size:12px;padding-block:2.5px;line-height:1.3}
+.sekiller{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}main .band:not(.kor) .sekiller button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kolk{border:1px solid var(--cizgi);border-radius:4px;padding:6px 16px 14px;margin:0 0 14px}.kolk legend{font:600 20px "Barlow Semi Condensed",sans-serif;padding:0 6px;margin-left:-6px}.aci{max-width:270px;margin:0 0 14px 17px}
+.knt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px;margin-bottom:12px}#kollar details{margin-top:12px}button:disabled{opacity:.45;cursor:default}
+.isler{list-style:none;margin:14px 0 0;padding:0}.isler li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--cizgi)}.isler span{flex:1;overflow-wrap:anywhere}td small{display:block;color:var(--soluk);font-weight:400}
+.sira{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.sira label.a{flex:1 1 220px;max-width:360px}label.a input[type=color]{padding:4px;cursor:pointer}.sayfa .dcl{gap:8mm}.sayfa .dc{flex:0 0 36mm}.sayfa .scroll{overflow:visible}.sayfa figcaption p{color:#525a5e}.sayfa thead{display:table-header-group}
 @page{size:A4;margin:12mm}
 @media print{body{background:#fff}header,main>:not(.onizle),.onizle .ic>:not(.kagitlar){display:none!important}.band,.kagitlar,.sayfa{padding:0;margin:0;background:#fff}.ic{max-width:none}.kagitlar{overflow:visible}#cikti{display:block;width:auto}.sayfa{width:auto;min-height:272mm;break-after:page}.sayfa:last-child{break-after:auto}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 @media(max-width:760px){.dsatir{grid-template-columns:repeat(2,minmax(0,1fr))}.dsatir strong{grid-column:1/-1}}
 @media(max-width:900px){.iki{grid-template-columns:minmax(0,1fr)}.cizimler{grid-template-columns:minmax(0,1fr)}figure.y,figure.g{grid-column:1/-1}}
 @media(max-width:600px){.ozet{grid-template-columns:repeat(2,minmax(0,1fr))}.kontrol{columns:1}table{font-size:14px}th,td{padding-right:7px}#sahne{height:62vh;min-height:400px}.stack td.boy{font-size:inherit}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--cizgi)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soluk);font-weight:400;font-size:14px}}
+.dosya{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border:1px solid var(--soluk);border-radius:4px;font-weight:500;cursor:pointer}.dosya:hover{background:var(--alan)}.dosya input{position:absolute;inset:0;opacity:0;cursor:pointer}.dosya:focus-within{outline:3px solid #ff8f7c;outline-offset:2px}
 </style>
 </head>
 <body>
-<header><div class="ic"><h1>L cam balkon, 150 × 150 × 185 cm</h1><p id="alt">Gold serisi, antrasit profil, 8 mm şeffaf cam, kol başına 3 katlanır kanat</p></div></header>
+<header><div class="ic"><p class="prg">Gold cam balkon programı</p><h1>L cam balkon, 150 × 150 × 185 cm</h1><p id="alt">Gold serisi, antrasit profil, 8 mm şeffaf cam, kol başına 3 katlanır kanat</p></div></header>
 <main>
 <div id="sahne"><div id="bekle">Üç boyutlu görünüm hazırlanıyor…</div><div class="etiketler" aria-hidden="true"></div>
 <div class="zum"><button type="button" id="yakin" aria-label="Yakınlaş">+</button><button type="button" id="uzak" aria-label="Uzaklaş">−</button></div></div>
@@ -111,29 +118,35 @@ textarea{font:400 16px/1.4 Barlow,sans-serif;width:100%;min-height:84px;padding:
 <section class="band"><div class="ic">
 <dl class="ozet" id="ozet"></dl>
 <form id="form" autocomplete="off">
-<h2>Ölçüler</h2>
-<div class="alanlar" id="ana" style="margin-top:16px"></div>
+<h2>Balkonun şekli ve ölçüleri</h2>
+<div class="sekiller" id="sekil" role="group" aria-label="Balkon şekli"></div>
+<p class="notc" style="margin:0 0 14px">Kollar içeriden bakışta soldan sağa sayılır. Hazır şekil seçince kol ölçüleri o şeklin ilk değerlerine döner.</p>
+<div id="kollar"></div>
+<div class="dug" style="margin-top:0"><button type="button" id="kol-ekle">Kol ekle</button></div>
+<div class="alanlar" id="ana" style="margin-top:18px"></div>
 <h3 style="margin-top:32px">Cam delikleri</h3>
 <p class="notc" style="margin-top:6px">Yerler mm olarak delik merkezine verilir. Sol kenar, camın içeriden bakıştaki soludur.</p>
 <div id="delikler"></div>
 <div class="dug"><button type="button" id="ekle-menfez">Menfez deliği ekle</button><button type="button" id="ekle-kombi">Kombi deliği ekle</button></div>
 <p id="uyari" role="status"></p>
-<details><summary>Seri, renk ve cam</summary><div class="alanlar" id="b-urun"></div></details>
+<h3 style="margin-top:26px">Seri, renk ve cam</h3>
+<div class="sira" style="margin-top:12px"><label class="a" for="seri">Profil serisi<select id="seri"></select></label><button type="button" id="seri-sil" hidden>Bu seriyi sil</button></div><p class="notc" id="seri-ac"></p>
+<div class="alanlar" id="b-urun" style="margin-top:14px"></div><div class="alanlar" id="cama" style="margin-top:14px"></div>
+<details id="is-bolum"><summary>Kayıtlı işler</summary><div class="sira"><label class="a" for="is-ad">İşin adı<input id="is-ad" maxlength="60" placeholder="örneğin müşteri adı"></label><button type="button" id="is-kaydet">Bu işi kaydet</button><button type="button" id="is-indir">İş dosyası indir</button><label class="dosya" for="is-dosya">İş dosyası aç<input type="file" id="is-dosya" accept=".json,application/json"></label></div><p id="is-durum" class="notc" role="status"></p><ul class="isler" id="isler"></ul><p class="notc">İşler yalnız bu tarayıcıda durur. Başka bilgisayara taşımak için iş dosyasını indirin.</p></details>
 <details><summary>Firma ve müşteri bilgileri</summary><div class="alanlar" id="b-kisi"></div></details>
-<details><summary>Fiyat</summary><p style="margin-bottom:14px">m² fiyatı boşsa çıktıda fiyat görünmez.</p><div class="alanlar" id="b-fiyat"></div></details>
-<details><summary>Profil payları, kesim ve stok (mm), yaklaşık değerler</summary>
-<p style="margin-bottom:14px">Kanat sınırları ve stok boyları Balcosan Gold kataloğundandır. Katalogda kesim payı verilmediği için diğer değerler yaklaşıktır. Kendi tedarikçinizin paylarını yazınca bütün boylar ve çizimler yenilenir.</p>
-<div class="alanlar" id="pay"></div></details>
+<details><summary>Fiyat</summary><p style="margin-bottom:14px">m² fiyatı ve ek kalemler boşsa çıktıda fiyat görünmez.</p><div class="alanlar" id="b-fiyat"></div></details>
+<details><summary>Profil payları, kesim ve stok (mm)</summary>
+<p style="margin-bottom:14px">Kendi tedarikçinizin paylarını yazınca bütün boylar ve çizimler yenilenir. Yazdığınız payları yeni bir seri adıyla saklayabilirsiniz.</p>
+<div class="alanlar" id="pay"></div><div class="sira" style="margin-top:18px"><label class="a" for="seri-ad">Yeni seri adı<input id="seri-ad" maxlength="60"></label><button type="button" id="seri-kaydet">Seriyi kaydet</button></div><p id="seri-durum" class="notc" role="status"></p></details>
 <div class="dug"><button type="button" id="sifirla">İlk ölçülere dön</button></div>
 </form></div></section>
 
-<section class="band kor"><div class="ic"><h2>Teknik çizimler</h2><p style="margin-top:8px">Ölçüler milimetre. A kolu, içeriden köşeye bakarken solda; B kolu sağda.</p>
+<section class="band kor"><div class="ic"><h2>Teknik çizimler</h2><p style="margin-top:8px">Ölçüler milimetre. Kollar içeriden bakışta soldan sağa A, B, C diye adlanır.</p>
 <div class="cizimler">
-<figure class="tam"><figcaption><h3>İçten görünüş</h3><p>İki kol yan yana açılmış; köşe ortada, duvarlar iki uçta.</p></figcaption><div class="scroll" id="c-gorunus"></div></figure>
+<figure class="tam"><figcaption><h3>İçten görünüş</h3><p>Kollar yan yana açılmış. Oklar kanatların toplandığı yönü gösterir.</p></figcaption><div class="scroll" id="c-gorunus"></div></figure>
 <figure class="g"><figcaption><h3>Plan</h3><p>Kesikli çizgiler kanatların açıkken durduğu yeri gösterir.</p></figcaption><div class="scroll" id="c-plan"></div></figure>
 <div class="dcl" id="c-delik"></div>
-<figure class="y"><figcaption><h3>Düşey kesit</h3><p>Profil içleri temsilidir.</p></figcaption><div class="scroll" id="c-kesit"></div></figure>
-<figure class="y"><figcaption><h3>Köşe birleşimi</h3><p>Dikmesiz köşe, üstten bakış.</p></figcaption><div class="scroll" id="c-kose"></div></figure>
+<figure class="y" id="kesit-f"><figcaption><h3>Düşey kesit</h3><p>Profil içleri temsilidir.</p></figcaption><div class="scroll" id="c-kesit"></div></figure>
 </div></div></section>
 
 <section class="band"><div class="ic"><h2>Kesim listesi</h2>
@@ -157,22 +170,23 @@ textarea{font:400 16px/1.4 Barlow,sans-serif;width:100%;min-height:84px;padding:
 
 <section class="band kor"><div class="ic"><h2>Sipariş vermeden önce</h2>
 <ul class="kontrol">
-<li>Kasa, baza ve cam paylarını Gold serisini satan firmanın kesim tablosuyla karşılaştırın.</li>
+<li>Kasa, baza ve cam paylarını seriyi satan firmanın kesim tablosuyla karşılaştırın.</li>
 <li>Camı kasa montajından sonra alınan ölçüyle sipariş edin. Temperli cam sonradan kesilemez.</li>
 <li>Menfez ve kombi delikleri camın temperlenmesinden önce açılır. Delik çapını, alınan menfezin ve kombi baca setinin montaj kılavuzundan kontrol edin.</li>
 <li>Kombi bacasının camdan geçip geçemeyeceğini, menfezin gerekli kesitini ve yerini gaz dağıtım şirketine ya da yetkili tesisat firmasına onaylatın. Kapanan balkonda bu bir can güvenliği konusudur.</li>
 <li>Camdan <span id="tasma"></span> mm’den fazla taşan menfez, açılan kanatların üst üste toplanmasını engeller. İnce menfez seçin ya da deliği sabit cama alın.</li>
-<li>Yüksekliği her kolda sol, orta ve sağdan ölçün; en küçük değeri kullanın.</li>
-<li>Köşenin 90° olduğunu kontrol edin. Uçlardan 90 ve 120 cm işaretleyin; iki işaretin arası 150 cm olmalı.</li>
+<li>Yüksekliği her cephede sol, orta ve sağdan ölçün; en küçük değeri kullanın.</li>
+<li id="kose-mad">Köşe açısını yerinde ölçün. Uçlardan 90 ve 120 cm işaretleyin; iki işaretin arası 150 cm ise köşe 90°’dir.</li>
 <li>Mermerin terazisine bakın. Alt kasa eğimli mermerde takozla teraziye alınır.</li>
-<li>Kanatlar içeri açılır. Duvar diplerinde <span id="yer"></span> derinliğinde yer boş kalmalı.</li>
+<li>Kanatlar içeri açılır. Toplanma yerlerinde <span id="yer"></span> derinliğinde yer boş kalmalı.</li>
 <li>Tavanın vida tutacağından emin olun; alçıpan ya da asma tavana üst kasa bağlanmaz.</li>
 <li>Apartmanda cephe değişikliği için yönetim onayı gerekip gerekmediğini sorun.</li>
 </ul>
-<p style="margin-top:14px;color:#ccd1d2">Üç boyutlu görünümde parapet 90 cm kabul edildi. Kapı, zemin, eşya, manzara, menfez ve boru biçimleri temsilidir. İçten görünüşte yan duvarlar, balkonun tamamı görünsün diye kaldırıldı.</p>
+<p style="margin-top:14px;color:#ccd1d2">Kapı, zemin, eşya, manzara, menfez ve boru biçimleri temsilidir. İçten görünüşte arka duvarlar, balkonun tamamı görünsün diye kaldırıldı.</p>
 </div></section>
 </main>
 <script src="vendor/three.min.js"></script>
+<script src="seriler.js"></script>
 <script src="hesap.js"></script>
 <script src="cizim.js"></script>
 <script src="sahne.js"></script>

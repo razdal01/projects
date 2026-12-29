@@ -1,0 +1,7 @@
+/* Tek dosyalık iki program üretir: node derle.js → programlar/ */
+const fs = require('fs'), oku = f => fs.readFileSync(__dirname + '/' + f, 'utf8');
+const govde = oku('index.html').replace(/<script src="([^"]+)"><\/script>/g, (_, f) => `<script>\n${oku(f).replace(/<\/script/gi, '<\\/script')}\n</script>`);
+fs.mkdirSync(__dirname + '/programlar', { recursive: true });
+const ORION = [['<html lang="tr">', '<html lang="tr" data-program="orion">'], ['<title>Gold cam balkon programı</title>', '<title>Orion ısıcamlı balkon programı</title>'], ['Gold serisi katlanır cam balkon programı', 'Kupa Orion ısıcamlı katlanır cam balkon programı'], ['>Gold cam balkon programı</p>', '>Orion ısıcamlı balkon programı</p>'], ['Gold serisi, antrasit profil, 8 mm şeffaf cam, kol başına 3 katlanır kanat', 'Kupa Orion, antrasit profil, 28 mm şeffaf ısıcam'], ['</style>', '[data-program=orion]{--kor:#1f3340;--kor2:#152630;--vurgu:light-dark(#b34a00,#ffa35c)}[data-program=orion] header{border-top:6px solid #f07d1a}[data-program=orion] main .kumanda{accent-color:#f07d1a}\n</style>'], ['<script>', '<script>window.PROGRAM = "orion"</script>\n<script>'], ['Kapı, zemin,', 'Bu bağımsız bir hesap aracıdır, Kupa’nın resmî programı değildir. Kapı, zemin,']];
+let o = govde; for (const [a, b] of ORION) { if (!o.includes(a)) throw Error('Bulunamadı: ' + a); o = o.replace(a, () => b); }
+fs.writeFileSync(__dirname + '/programlar/cam-balkon-gold.html', govde); fs.writeFileSync(__dirname + '/programlar/cam-balkon-orion.html', o);

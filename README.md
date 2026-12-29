@@ -1,12 +1,17 @@
 # projects
 
-## L cam balkon
+## Cam balkon programları
 
-`index.html` tarayıcıda doğrudan açılır; kurulum gerekmez.
+`programlar/` içindeki iki dosya birbirinden bağımsızdır ve çift tıklayınca tarayıcıda açılır:
 
-- `hesap.js`: ölçü, cam ve profil hesabı (mm). Profil payları `VARSAYILAN` içinde ve yaklaşıktır.
-  Menfez ve kombi deliklerinin denetimi de buradadır.
+- `cam-balkon-gold.html`: Gold serisi, tek cam.
+- `cam-balkon-orion.html`: Kupa Orion, 28 mm ısıcam.
+
+İkisi aynı kaynaktan `node derle.js` ile üretilir. Kaynağı değiştirince yeniden çalıştırın.
+
+- `seriler.js`: profil serileri; ölçü, pay, ağırlık ve kodlar.
+- `hesap.js`: düz, L, U ve açılı balkon için cam, profil ve aksesuar hesabı (mm); delik denetimi; plan geometrisi.
 - `cizim.js`: SVG teknik çizimler.
 - `sahne.js`: üç boyutlu sahne (three.js r160, `vendor/`).
 - `cikti.js`: müşteriye verilen A4 sayfaları.
-- `uygulama.js`: form, listeler, kumandalar ve indirme.
+- `uygulama.js`: form, kayıtlı işler, listeler ve indirme.
