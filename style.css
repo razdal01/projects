@@ -42,9 +42,9 @@ header{position:fixed;z-index:5;inset:0 0 auto;display:flex;align-items:center;g
 .giris.git{opacity:0}
 
 .yazi{position:relative;width:min(500px,42vw);visibility:hidden;transition:visibility 0s .7s;text-shadow:0 2px 24px rgba(0,0,0,.55)}
-.yazi::before{content:"";position:absolute;z-index:-1;inset:-34% -38%;background:radial-gradient(closest-side,rgba(5,5,16,.62),rgba(5,5,16,.36) 55%,transparent);opacity:0;transition:opacity .8s}
+.yazi::before{content:"";position:absolute;z-index:-1;inset:-34% -38%;background:radial-gradient(closest-side,rgba(5,5,16,.74),rgba(5,5,16,.5) 55%,transparent);opacity:0;transition:opacity .8s}
 .yazi.on{visibility:visible;transition-delay:0s}.yazi.on::before{opacity:1}
-.yazi h2{margin:0 0 .16em;font:400 clamp(4rem,9.2vw,9.5rem)/.98 var(--dev);letter-spacing:-.01em;padding-top:.12em}
+.yazi h2{margin:0;padding-bottom:.17em;font:400 clamp(4rem,9.2vw,9.5rem)/.98 var(--dev);letter-spacing:-.01em;padding-top:.12em}
 .yazi h2 .kel{display:inline-block;white-space:nowrap}
 .yazi h2 .h{display:inline-block;overflow:hidden;vertical-align:top;padding:.16em 0 .3em;margin:-.16em 0 -.3em}
 .yazi h2 .h>i{display:inline-block;font-style:normal;transform:translateY(145%);transition:transform .75s cubic-bezier(.2,.9,.2,1);transition-delay:calc(var(--n)*28ms)}
@@ -53,7 +53,7 @@ header{position:fixed;z-index:5;inset:0 0 auto;display:flex;align-items:center;g
 .yazi.on p,.yazi.on .tur,.yazi.on .git{opacity:1;transform:none}
 .yazi.on p{transition-delay:.22s}.yazi.on .git{transition-delay:.34s,.34s,0s}
 .tur{display:block;font-weight:700;font-size:1.1rem;color:var(--renk);color:color-mix(in srgb,var(--renk) 55%,#fff)}
-.yazi p{margin:16px 0 28px;font-size:clamp(1.05rem,1.35vw,1.25rem);max-width:36ch}
+.yazi p{margin:16px 0 28px;font-size:clamp(1.05rem,1.35vw,1.25rem);max-width:36ch;text-wrap:pretty}
 .git{display:inline-flex;align-items:center;gap:16px;background:var(--renk);color:#170a12;font-weight:750;font-size:1.1rem;padding:17px 26px;text-shadow:none}
 .git svg{width:22px;transition:transform .35s cubic-bezier(.2,.9,.2,1)}
 .git:hover{background:#fff}.git:hover svg{transform:translateX(8px)}
