@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L cam balkon projesi</title>
+<meta name="claude:search" content="L şeklinde katlanır cam balkonun üç boyutlu görünümü, teknik çizimleri ve kesim listesi. Kişi ölçüleri ve profil paylarını değiştirir, kanatları açıp kapatır, cam ve profil boylarını okur ya da indirir. Antrasit profil, manzaralı balkon sahnesi, koyu zeminde kırmızı ölçü çizgileri. Cam balkon hesaplama, imalat föyü, balcony glazing configurator.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d2022);--ink:light-dark(#22272a,#eef0ef);--soluk:light-dark(#5a6266,#aab1b3);--cizgi:light-dark(#d5d8d9,#43494c);--alan:light-dark(#f1f1ef,#292d2f);--vurgu:light-dark(#c92f17,#ff7d68);--kor:#383e42;--kor2:#2b3033}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:clamp(28px,3.2vw,38px)}h3{font-size:21px}
+p{margin:0;max-width:68ch}[hidden]{display:none!important}
+.band{padding:clamp(32px,4.5vw,64px) max(5vw,16px)}.ic{max-width:1240px;margin:auto}
+.kor{background:var(--kor);color:#f3f4f3}
+header{background:var(--kor);color:#f3f4f3;padding:22px max(5vw,16px) 20px}
+header .ic{display:flex;flex-wrap:wrap;gap:8px 40px;align-items:end;justify-content:space-between}
+header p{color:#d5d9da}
+#sahne{position:relative;height:clamp(430px,68vh,760px);background:#8fbfe0;overflow:hidden}
+#sahne canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-4px}
+#sahne canvas:active{cursor:grabbing}
+#bekle{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#1d2a33;font-weight:500;padding:24px}
+.etiketler{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.etiketler span{position:absolute;left:0;top:0;background:#fff;color:#b52610;font:600 14px/1 "Barlow Semi Condensed",sans-serif;padding:5px 7px;border-radius:3px;white-space:nowrap;box-shadow:0 1px 3px #0004}
+.etiketler .ana{background:#c92f17;color:#fff;font-size:15px}
+.zum{position:absolute;right:max(5vw,16px);bottom:16px;display:flex;gap:6px}
+.kumanda{background:var(--kor2);color:#f3f4f3;padding:14px max(5vw,16px)}
+.kumanda .ic{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+.gorunum{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 16px/1.2 Barlow,sans-serif;min-height:44px;padding:8px 15px;border:1px solid #ffffff3d;border-radius:4px;background:transparent;color:inherit;cursor:pointer}
+button:hover{background:#ffffff1f}button[aria-pressed=true]{background:#fff;color:#22272a;border-color:#fff}
+.zum button{background:#22272ad9;color:#fff;width:44px;padding:0;font-size:22px}
+:focus-visible{outline:3px solid #ff8f7c;outline-offset:2px}
+.kay{display:flex;align-items:center;gap:12px;flex:1 1 210px;max-width:420px}.kay input{flex:1;height:44px;accent-color:#ff6f57}
+.sec{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.sec input{width:20px;height:20px;accent-color:#ff6f57}
+.ozet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:0}
+.ozet div{border-top:3px solid var(--ink);padding-top:10px}
+.ozet dt{color:var(--soluk)}.ozet dd{margin:0;font:600 clamp(24px,3vw,38px)/1.1 "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.ozet small{display:block;font:400 15px/1.4 Barlow,sans-serif;color:var(--soluk);margin-top:5px}
+form{margin-top:34px}.alanlar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+label.a{display:grid;gap:5px;align-content:end;font-size:15px;color:var(--soluk)}
+label.a input{font:500 17px Barlow,sans-serif;height:46px;width:100%;padding:0 11px;border:1px solid var(--cizgi);border-radius:4px;background:var(--alan);color:var(--ink)}
+label.a input[aria-invalid=true]{border:2px solid var(--vurgu)}
+form>.dug,.dug{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+main .band:not(.kor) button{border-color:var(--soluk)}main .band:not(.kor) button:hover{background:var(--alan)}
+details{margin-top:18px;border-top:1px solid var(--cizgi)}summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}summary::before{content:"+";width:22px;font-size:20px}details[open] summary::before{content:"−"}
+#uyari{margin-top:14px;color:var(--vurgu);font-weight:500}
+.cizimler{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:44px 36px;margin-top:28px}
+figure{margin:0}figure.tam{grid-column:1/-1}figure.y{grid-column:span 6}figure.g{grid-column:3/11}
+figcaption{margin-bottom:10px}figcaption p{color:#ccd1d2;margin-top:3px}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;height:auto;color:#aeb6b9}
+svg text{fill:#f3f4f3;font-family:"Barlow Semi Condensed",sans-serif;font-weight:500}svg .ol{fill:#ff9c8b;font-weight:600}svg .sol{fill:#c3c9cb}
+svg path,svg rect,svg circle{vector-effect:non-scaling-stroke}
+.olcu{stroke:#ff7a65;fill:none;stroke-width:1.1}.duvar,.tarali{stroke:#aeb6b9;stroke-width:1.2}.ince{stroke:#8d9699;fill:none;stroke-width:1}
+.kasa{fill:#5b6468;stroke:#fff;stroke-width:1.4}.dolu{fill:#6d777b;stroke:#fff;stroke-width:1.1}.baza{fill:#879195;stroke:#fff;stroke-width:1}
+.cam,.camd{fill:#a9e6d6;stroke:#d9fff5;stroke-width:.8}.camy{fill:#a9e6d62b;stroke:#d9fff5;stroke-width:1}.parla{stroke:#d9fff580;fill:none;stroke-width:1.2}
+.acikk{fill:none;stroke:#a9e6d6;stroke-dasharray:5 4;stroke-width:1.1}.yay{fill:none;stroke:#a9e6d6;stroke-dasharray:2 4;stroke-width:1.1}
+.poz{fill:#fff}svg .pozy{fill:#22272a;font-weight:600}.kol{fill:#fff}
+.met{fill:#c9cfd1;stroke:#fff;stroke-width:.8}.mer{fill:#e9e6e0}.fitil{fill:#14171a}.teker{fill:#14171a;stroke:#fff;stroke-width:.8}.pim{fill:#fff}
+.kirik{fill:none;stroke:#f3f4f3;stroke-width:1.2}.kilavuz{fill:none;stroke:#dfe3e4;stroke-width:.9}.nokta{fill:#fff}.gonye{stroke:#ff7a65;stroke-width:1.8}.kfit{fill:#e6fbf566;stroke:#fff;stroke-width:1.2}
+.iki{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:44px;margin-top:28px;align-items:start}
+table{border-collapse:collapse;width:100%;margin-top:10px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--cizgi);vertical-align:top}thead th{border-bottom:2px solid var(--ink);font-weight:600}
+.s{text-align:right;padding-right:14px}td.boy{font-weight:600;font-size:18px;color:var(--vurgu);white-space:nowrap}
+tfoot td{font-weight:600;border-bottom:0}.notc{color:var(--soluk);margin-top:10px}
+.zincir{display:flex;margin-top:14px;height:54px;border-radius:3px;overflow:hidden}.zincir i{display:block;border-right:2px solid var(--bg);background:#383e42}.zincir i.c{background:#8fd3c1}
+.hesap{margin:12px 0 0;padding:0;list-style:none}.hesap li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--cizgi);padding:7px 0}.hesap li:last-child{font-weight:600;border:0}.hesap b{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.kontrol{columns:2;column-gap:44px;padding-left:20px;margin:22px 0 0}.kontrol li{break-inside:avoid;margin-bottom:12px;padding-left:4px}.kontrol li::marker{color:#ff8f7c}
+@media(max-width:900px){.iki{grid-template-columns:minmax(0,1fr)}.cizimler{grid-template-columns:minmax(0,1fr)}figure.y,figure.g{grid-column:1/-1}}
+@media(max-width:600px){.ozet{grid-template-columns:repeat(2,minmax(0,1fr))}.kontrol{columns:1}table{font-size:14px}th,td{padding-right:7px}#sahne{height:62vh;min-height:400px}.stack td.boy{font-size:inherit}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--cizgi)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soluk);font-weight:400;font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="ic"><h1>L cam balkon, 150 × 150 × 185 cm</h1><p id="alt">Fırtına serisi, antrasit profil, 8 mm şeffaf cam, kol başına 3 katlanır kanat</p></div></header>
+<main>
+<div id="sahne"><div id="bekle">Üç boyutlu görünüm hazırlanıyor…</div><div class="etiketler" aria-hidden="true"></div>
+<div class="zum"><button type="button" id="yakin" aria-label="Yakınlaş">+</button><button type="button" id="uzak" aria-label="Uzaklaş">−</button></div></div>
+<div class="kumanda"><div class="ic">
+<div class="gorunum" role="group" aria-label="Görünüm"></div>
+<label class="kay" for="acik"><span>Kapalı</span><input type="range" id="acik" min="0" max="100" value="0" aria-label="Kanat açıklığı"><span>Açık</span></label>
+<label class="sec" for="olcu"><input type="checkbox" id="olcu" checked>Ölçüler</label>
+<label class="sec" for="patlat"><input type="checkbox" id="patlat">Parçalara ayır</label>
+<button type="button" id="resim">Görüntüyü indir</button>
+</div></div>
+
+<section class="band"><div class="ic">
+<dl class="ozet" id="ozet"></dl>
+<form id="form" autocomplete="off">
+<h2>Ölçüler</h2>
+<div class="alanlar" id="ana" style="margin-top:16px"></div>
+<p id="uyari" role="status"></p>
+<details><summary>Profil payları (mm), yaklaşık değerler</summary>
+<p style="margin-bottom:14px">Bu değerler Fırtına serisinin kataloğundan alınmadı; 8 mm katlanır sistemler için yaklaşık paylardır. Tedarikçinizin paylarını yazınca bütün boylar ve çizimler yenilenir.</p>
+<div class="alanlar" id="pay"></div></details>
+<div class="dug"><button type="button" id="sifirla">İlk ölçülere dön</button></div>
+</form></div></section>
+
+<section class="band kor"><div class="ic"><h2>Teknik çizimler</h2><p style="margin-top:8px">Ölçüler milimetre. A kolu, içeriden köşeye bakarken solda; B kolu sağda.</p>
+<div class="cizimler">
+<figure class="tam"><figcaption><h3>İçten görünüş</h3><p>İki kol yan yana açılmış; köşe ortada, duvarlar iki uçta.</p></figcaption><div class="scroll" id="c-gorunus"></div></figure>
+<figure class="g"><figcaption><h3>Plan</h3><p>Kesikli çizgiler kanatların açıkken durduğu yeri gösterir.</p></figcaption><div class="scroll" id="c-plan"></div></figure>
+<figure class="y"><figcaption><h3>Düşey kesit</h3><p>Profil içleri temsilidir.</p></figcaption><div class="scroll" id="c-kesit"></div></figure>
+<figure class="y"><figcaption><h3>Köşe birleşimi</h3><p>Dikmesiz köşe, üstten bakış.</p></figcaption><div class="scroll" id="c-kose"></div></figure>
+</div></div></section>
+
+<section class="band"><div class="ic"><h2>Kesim listesi</h2>
+<div class="iki">
+<div><h3>Cam</h3><table><thead><tr><th>Kanat<th class="s">En<th class="s">Boy<th class="s">m²<th class="s">kg</tr></thead><tbody id="t-cam"></tbody><tfoot id="f-cam"></tfoot></table><p class="notc">8 mm şeffaf, temperli, dört kenarı rodajlı. Ölçüler mm.</p></div>
+<div><h3>Cam boyu nasıl çıktı?</h3><div class="zincir" id="zincir" aria-hidden="true"></div><ul class="hesap" id="h-boy"></ul></div>
+<div><h3>Antrasit profil</h3><table class="stack"><thead><tr><th>Profil<th>Boy<th>Adet<th>Kesim<th>6 m boy</tr></thead><tbody id="t-pro"></tbody></table><p class="notc">6 m boy sayısı 5 mm testere payıyla hesaplandı. Gönyeli parçalarda boy, dış kenar ölçüsüdür.</p></div>
+<div><h3>Cam eni nasıl çıktı?</h3><ul class="hesap" id="h-en"></ul></div>
+</div>
+<h3 style="margin-top:44px">Aksesuar ve sarf</h3>
+<table class="stack"><thead><tr><th>Malzeme<th>Miktar<th>Yer ve boy</tr></thead><tbody id="t-aks"></tbody></table>
+<p class="notc">Teker, pim, kapak ve vida adetleri tahminidir; serinin aksesuar setine göre değişir.</p>
+<div class="dug"><button type="button" id="csv">Kesim listesini indir</button><button type="button" id="kopya">Listeyi kopyala</button><span id="durum" role="status" style="align-self:center"></span></div>
+</div></section>
+
+<section class="band kor"><div class="ic"><h2>Sipariş vermeden önce</h2>
+<ul class="kontrol">
+<li>Kasa, baza ve cam paylarını Fırtına serisini satan firmanın kesim tablosuyla karşılaştırın.</li>
+<li>Camı kasa montajından sonra alınan ölçüyle sipariş edin. Temperli cam sonradan kesilemez.</li>
+<li>Yüksekliği her kolda sol, orta ve sağdan ölçün; en küçük değeri kullanın.</li>
+<li>Köşenin 90° olduğunu kontrol edin. Uçlardan 90 ve 120 cm işaretleyin; iki işaretin arası 150 cm olmalı.</li>
+<li>Mermerin terazisine bakın. Alt kasa eğimli mermerde takozla teraziye alınır.</li>
+<li>Kanatlar içeri açılır. Duvar diplerinde <span id="yer"></span> derinliğinde yer boş kalmalı.</li>
+<li>Tavanın vida tutacağından emin olun; alçıpan ya da asma tavana üst kasa bağlanmaz.</li>
+<li>Apartmanda cephe değişikliği için yönetim onayı gerekip gerekmediğini sorun.</li>
+</ul>
+<p style="margin-top:14px;color:#ccd1d2">Üç boyutlu görünümde parapet 90 cm kabul edildi. Kapı, zemin, eşya ve manzara temsilidir. İçten görünüşte yan duvarlar, balkonun tamamı görünsün diye kaldırıldı.</p>
+</div></section>
+</main>
+<script src="vendor/three.min.js"></script>
+<script src="hesap.js"></script>
+<script src="cizim.js"></script>
+<script src="sahne.js"></script>
+<script src="uygulama.js"></script>
+</body>
+</html>
