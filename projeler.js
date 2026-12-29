@@ -1,32 +1,39 @@
-// PROJELER: yeni proje eklemek için bir satır kopyala, değiştir, kaydet.
-// repo  : GitHub'daki depo adı (aynı proje altta ikinci kez çıkmasın diye)
-// cizim : cizim.js içindeki resmin adı (harita, yildiz, muzik, kilic)
+// PROJELER: yazıları ve linkleri buradan değiştir.
+// İlk beş proje sırayla 3D bölümlere bağlı (harita, kartlar, orman, kılıçlar, plak), sıralarını bozma.
+// Altına eklediğin projeler sayfanın sonundaki listede görünür.
+// repo: GitHub'daki depo adı (listede iki kez çıkmasın diye)   renk: düğmenin rengi
 const PROJELER = [
   {
-    repo: 'turkiye-kesfi', ad: 'Türkiye Keşfi', cizim: 'harita',
+    repo: 'turkiye-kesfi', ad: 'Türkiye Keşfi', tur: '3D gezi haritası', renk: '#ffd34a',
     link: 'https://razdal01.github.io/turkiye-kesfi/',
     yazi: "81 ilde 4.000'den fazla gezilecek yer. Haritadan seç, gittiklerini işaretle, gezi rotanı çıkar.",
     dugme: 'Haritayı aç',
   },
   {
-    repo: 'draft', ad: '$20 Draft', cizim: 'yildiz',
+    repo: 'draft', ad: '$20 Draft', tur: 'Açık artırma oyunu', renk: '#ffc61a',
     link: 'https://razdal01.github.io/draft/',
-    yazi: '2-4 kişilik açık artırma oyunu. Bütçeni böl, teklif ver, futbolculardan film karakterlerine kendi kadronu kur.',
+    yazi: '2-4 kişi, sınırlı bütçe. Teklif ver, pas geç, futbolculardan film karakterlerine kendi kadronu kur.',
     dugme: 'Oyna',
   },
   {
-    repo: 'razdal01.github.io', ad: 'RazdaL', cizim: 'muzik',
-    link: 'https://razdal01.github.io/',
-    yazi: 'Bio sayfam ve ilk web sitem. Müziğim ve sosyal hesaplarım tek kartta.',
-    dugme: 'Sayfaya git',
+    repo: 'kapiyi-ac', ad: 'Kapıyı Aç', tur: '3D korku oyunu', renk: '#ffb45c',
+    link: 'https://razdal01.github.io/kapiyi-ac/',
+    yazi: 'Karlı bir gece, bir fener ve senin seçimlerin. Kulaklığını tak, ışığı kapat.',
+    dugme: 'Kapıyı aç',
   },
   {
-    repo: 'slayers', ad: 'SlayerS', cizim: 'kilic',
+    repo: 'slayers', ad: 'SlayerS', tur: 'Web tarayıcı', renk: '#ff7a3c',
     link: 'https://github.com/razdal01/slayers',
-    yazi: "Web tarayıcı projem. Henüz yayında değil, şimdilik GitHub'daki deposu açılıyor.",
+    yazi: "Kendi web tarayıcı projem. Henüz yayında değil, şimdilik GitHub'daki deposu açılıyor.",
     dugme: "GitHub'da gör",
+  },
+  {
+    repo: 'razdal01.github.io', ad: 'RazdaL', tur: 'Bio sayfam', renk: '#ff9a5c',
+    link: 'https://razdal01.github.io/',
+    yazi: 'İlk web sitem. Müziğim ve sosyal hesaplarım tek kartta.',
+    dugme: 'Sayfaya git',
   },
 ];
 
-// Burada adı geçen depolar "yeni eklediklerim" listesinde gösterilmez.
+// Burada adı geçen depolar sondaki listeye kendiliğinden eklenmez.
 const GIZLE = ['projects'];
