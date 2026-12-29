@@ -391,6 +391,16 @@
     return {
       kur, git: (ad, hemen) => git(ad, hemen), yakinlas: z => dondur(0, 0, z),
       aciklik(t) { acik = t; yerlestir(); }, patlat(t) { patlat = t; yerlestir(); if ((t === 0 || t === 1) && gor === 'dis') git(gor); }, olcu(b) { olcuVar = b; iste(); },
+      gorunum(renk, ton, koyuluk) { mt.alu.color.set(renk); mt.camTon.color.set(ton); mt.camTon.opacity = koyuluk; iste(); },
+      /* Çıktı için sabit açıdan, kapalı kanatla fotoğraf; ekrandaki görünümü bozmaz */
+      foto(ad, w, h) {
+        const e = { k: { ...k }, gor, sinir, acik, patlat, olcuVar, pr: cizer.getPixelRatio() }; cancelAnimationFrame(anim);
+        acik = 0; patlat = 0; olcuVar = false; yerlestir(); cizer.setPixelRatio(1); cizer.setSize(w, h, false); kam.aspect = w / h;
+        const q = GOR[ad](); q.r *= Math.max(1, q.dar / (w / h)); Object.assign(k, q); ciz();
+        const u = el.toDataURL('image/jpeg', .9);
+        ({ gor, sinir, acik, patlat, olcuVar } = e); k = e.k; cizer.setPixelRatio(e.pr); cizer.setSize(kap.clientWidth, kap.clientHeight, false); kam.aspect = kap.clientWidth / kap.clientHeight;
+        yerlestir(); ciz(); return u;
+      },
       resim: () => new Promise(c => { ciz(); el.toBlob(c, 'image/png'); })
     };
   };

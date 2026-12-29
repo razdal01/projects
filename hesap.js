@@ -10,14 +10,17 @@
     bazaG: 28, bazaH: 46, camGir: 20,   // kanat bazası ve camın bazaya girme payı
     kasaBosluk: 5,                      // baza ile kasa arası, altta ve üstte ayrı ayrı
     kanatAra: 3, koseBosluk: 16,        // kanat arası fitil, cam ucundan köşe eksenine
-    cam: 8
+    cam: 8,
+    camEnEk: 0, camBoyEk: 0, bazaEk: 0, kasaEk: 0, yanEk: 0, // katalog kuralına uydurmak için artı/eksi düzeltme
+    stok: 6500, stokYan: 6000, testere: 5, vidaAra: 400, teker: 2,
+    maxEn: 700, maxBoy: 2800, maxKg: 45 // Balcosan Gold kataloğu: kanat sınırları; stok boylar da oradan
   };
-  const STOK = 6000, TESTERE = 5, CAM_KG = 2.5; // 6 m boy, testere payı, kg/m² (1 mm cam)
+  const CAM_KG = 2.5; // kg/m², 1 mm cam
 
   function kol(ad, L, n, p) {
     const ray = L - p.duvarPayi;
     const net = ray - p.kasaG / 2 - p.yan - p.koseBosluk - (n - 1) * p.kanatAra;
-    const cam = Math.floor(net / n);
+    const cam = Math.floor(net / n + p.camEnEk);
     const kanatlar = [];
     for (let i = 0; i < n; i++) {
       // Köşenin dış ucundan ölçülen konumlar; 1 numara duvar dibindeki kanat
@@ -51,7 +54,7 @@
     const A = kol('A', p.a, p.na, p), B = kol('B', p.b, p.nb, p);
     const yanBoy = p.h - p.tavanPayi - p.altKasa - p.ustKasa;
     const kanatH = yanBoy - 2 * p.kasaBosluk;
-    const camH = Math.floor(kanatH - 2 * p.bazaH + 2 * p.camGir);
+    const camH = Math.floor(kanatH - 2 * p.bazaH + 2 * p.camGir + p.camBoyEk);
 
     const uyari = [], delikler = delikKontrol(delikGiris, [A, B], camH, p, uyari);
     // Baca borusu geçen kanat sabittir; ondan köşeye doğru kalanlar da duvara kayamaz
@@ -77,17 +80,18 @@
       ciftler.forEach(([boy, ad]) => m.set(boy, (m.get(boy) || 0) + ad));
       return [...m].map(([boy, ad]) => ({ boy, adet: ad }));
     };
-    const P = (ad, kesim, parcalar) => ({ ad, kesim, parcalar, stok: stokBoy(parcalar) });
-    const baza = grup([A.cam, A.n], [B.cam, B.n]);
+    const P = (ad, kesim, parcalar) => ({ ad, kesim, parcalar, stok: stokBoy(parcalar, p.testere, ad.startsWith('Yan') ? p.stokYan : p.stok) });
+    const baza = grup([A.cam + p.bazaEk, A.n], [B.cam + p.bazaEk, B.n]);
+    const kasalar = grup([A.ray + p.kasaEk, 1], [B.ray + p.kasaEk, 1]);
     const profiller = [
-      P('Alt kasa (ray)', 'Köşe ucu 45°, duvar ucu 90°', grup([A.ray, 1], [B.ray, 1])),
-      P('Üst kasa (ray)', 'Köşe ucu 45°, duvar ucu 90°', grup([A.ray, 1], [B.ray, 1])),
-      P('Yan duvar profili', 'İki uç 90°', [{ boy: yanBoy, adet: 2 }]),
+      P('Alt kasa (ray)', 'Köşe ucu 45°, duvar ucu 90°', kasalar),
+      P('Üst kasa (ray)', 'Köşe ucu 45°, duvar ucu 90°', kasalar),
+      P('Yan duvar profili', 'İki uç 90°', [{ boy: yanBoy + p.yanEk, adet: 2 }]),
       P('Alt kanat bazası', 'İki uç 90°', baza),
       P('Üst kanat bazası', 'İki uç 90°', baza)
     ];
 
-    const vida = k => Math.ceil(k.ray / 400) + 1;
+    const vida = k => Math.ceil(k.ray / p.vidaAra) + 1;
     const mt = mm => Math.ceil(mm / 100) / 10;
     const aksesuar = [
       ['90° köşe birleşim takozu', 2, 'adet', 'Alt ve üst kasa köşesi'],
@@ -96,30 +100,33 @@
       ['Yan profil kapama fitili', 2, 'adet', camH + ' mm boy, duvar dibi'],
       ['Baza cam sıkma fitili', mt(4 * (A.n * A.cam + B.n * B.cam)), 'm', 'Alt ve üst baza, camın iki yüzü'],
       ['Kasa kıl fitili', mt(4 * (A.ray + B.ray)), 'm', 'Alt ve üst kasa, iki sıra'],
-      ['Alt taşıyıcı teker', 2 * adet, 'adet', 'Kanat başına 2'],
-      ['Üst kılavuz pim', 2 * adet, 'adet', 'Kanat başına 2'],
-      ['Baza uç kapağı', 4 * adet, 'adet', 'Kanat başına 4, antrasit'],
+      ['Alt teker ayağı', p.teker * adet, 'adet', 'Kanat başına ' + p.teker + ', çift rulmanlı'],
+      ['Üst teker ayağı', p.teker * adet, 'adet', 'Kanat başına ' + p.teker + ', çift rulmanlı'],
+      ['Düz baza kapağı', 4 * adet - 4, 'adet', 'Köşe ucu dışındaki baza uçları'],
+      ['45° baza kapağı', 4, 'adet', 'Köşede birleşen iki kanadın alt ve üst baza uçları'],
       ['Kilitli açma kolu', oynarKol.length, 'adet', oynarKol.map(k => k.ad + '1').join(' ve ') + ' kanadında'],
-      ['Kasa vidası ve dübeli', 2 * (vida(A) + vida(B)) + 8, 'adet', 'En çok 400 mm arayla; yan profillerde 4’er adet'],
+      ['Kasa vidası ve dübeli', 2 * (vida(A) + vida(B)) + 8, 'adet', 'En çok ' + p.vidaAra + ' mm arayla; yan profillerde 4’er adet'],
       ['Dış cephe silikonu', mt(4 * (p.a + p.b) + 4 * p.h), 'm', 'Kasa çevresi, iç ve dış hat']
       , ...delikler.map(d => d.tur === 'menfez' ? ['Cam menfezi', 1, 'adet', `${d.kanat}, Ø ${d.cap} mm deliğe uygun`] : ['Baca geçiş contası', 1, 'adet', `${d.kanat}, Ø ${d.cap} mm deliğe uygun, ısıya dayanıklı`])
     ].filter(q => q[1] > 0).map(([ad, miktar, birim, not]) => ({ ad, miktar, birim, not }));
 
     [A, B].forEach(k => {
       if (k.cam < 350) uyari.push(`${k.ad} kolunda cam ${k.cam} mm genişliğe iniyor; kanat sayısını azaltın.`);
-      if (k.cam > 750) uyari.push(`${k.ad} kolunda cam ${k.cam} mm; katlanır kanat için geniş, kanat sayısını artırın.`);
+      if (k.cam > p.maxEn) uyari.push(`${k.ad} kolunda cam ${k.cam} mm; en geniş kanat sınırı ${p.maxEn} mm. Kanat sayısını artırın.`);
     });
-    if (camH > 2000) uyari.push(`Cam yüksekliği ${camH} mm. 8 mm cam için bazı üreticiler 2 m sınırı veriyor; üreticiye danışın.`);
+    const agir = Math.max(...camlar.map(c => c.kg));
+    if (agir > p.maxKg) uyari.push(`En ağır cam ${agir.toFixed(1).replace('.', ',')} kg; kanat ağırlık sınırı ${p.maxKg} kg.`);
+    if (camH > p.maxBoy) uyari.push(`Cam yüksekliği ${camH} mm; en yüksek kanat sınırı ${p.maxBoy} mm.`);
 
     return { p, A, B, yanBoy, kanatH, camH, camlar, adet, camM2, kg, profiller, aksesuar, uyari,
       sistemM2: (p.a + p.b) * p.h / 1e6, delikler, uzanma, toplanma: enCok ? 30 * enCok + p.yan + p.duvarPayi : 0 };
   }
 
-  function stokBoy(parcalar) {              // en uzundan başlayarak 6 m boylara yerleştir
+  function stokBoy(parcalar, testere, stok) {           // en uzundan başlayarak stok boylara yerleştir
     const boylar = [];
     parcalar.flatMap(q => Array(q.adet).fill(q.boy)).sort((x, y) => y - x).forEach(b => {
-      const i = boylar.findIndex(k => k >= b + TESTERE);
-      if (i < 0) boylar.push(STOK - b - TESTERE); else boylar[i] -= b + TESTERE;
+      const i = boylar.findIndex(k => k >= b + testere);
+      if (i < 0) boylar.push(stok - b - testere); else boylar[i] -= b + testere;
     });
     return boylar.length;
   }
@@ -142,6 +149,6 @@
     };
   }
 
-  const api = { VARSAYILAN, DELIK, hesapla, kasaKesit, bazaKesit, STOK };
+  const api = { VARSAYILAN, DELIK, hesapla, kasaKesit, bazaKesit };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else kok.Hesap = api;
 })(typeof self !== 'undefined' ? self : this);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>L cam balkon projesi</title>
-<meta name="claude:search" content="L şeklinde katlanır cam balkonun üç boyutlu görünümü, teknik çizimleri ve kesim listesi. Kişi ölçüleri ve profil paylarını değiştirir, cama menfez ve kombi baca deliği ekler, kanatları açıp kapatır, cam ve profil boylarını okur ya da indirir. Antrasit profil, manzaralı balkon sahnesi, koyu zeminde kırmızı ölçü çizgileri. Cam balkon hesaplama, imalat föyü, balcony glazing configurator.">
+<meta name="claude:search" content="L şeklinde katlanır cam balkonun üç boyutlu görünümü, teknik çizimleri, kesim listesi ve müşteriye verilecek A4 çıktısı. Kişi ölçüleri ve profil paylarını değiştirir, cama menfez ve kombi baca deliği ekler, kanatları açıp kapatır, cam ve profil boylarını okur ya da indirir. Antrasit profil, manzaralı balkon sahnesi, koyu zeminde kırmızı ölçü çizgileri. Cam balkon hesaplama, imalat föyü, balcony glazing configurator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1d2022);--ink:light-dark(#22272a,#eef0ef);--soluk:light-dark(#5a6266,#aab1b3);--cizgi:light-dark(#d5d8d9,#43494c);--alan:light-dark(#f1f1ef,#292d2f);--vurgu:light-dark(#c92f17,#ff7d68);--kor:#383e42;--kor2:#2b3033}
@@ -75,13 +75,27 @@ tfoot td{font-weight:600;border-bottom:0}.notc{color:var(--soluk);margin-top:10p
 .dcl{display:flex;flex-wrap:wrap;gap:36px;grid-column:1/-1}.dc{flex:0 1 400px}
 .dsatir{display:grid;grid-template-columns:minmax(130px,1.2fr) repeat(4,minmax(0,1fr)) auto;gap:14px;align-items:end;padding:14px 0;border-bottom:1px solid var(--cizgi)}.dsatir strong{align-self:center}
 label.a select{font:500 17px Barlow,sans-serif;height:46px;width:100%;padding:0 8px;border:1px solid var(--cizgi);border-radius:4px;background:var(--alan);color:var(--ink)}
+.dugme{display:flex;align-items:center;min-height:44px;padding:8px 15px;border-radius:4px;background:#fff;color:#22272a;font-weight:600;text-decoration:none}
+main .band:not(.kor) button.asil{background:var(--kor);color:#fff;border-color:var(--soluk);font-weight:600}
+textarea{font:400 16px/1.4 Barlow,sans-serif;width:100%;min-height:84px;padding:9px 11px;border:1px solid var(--cizgi);border-radius:4px;background:var(--alan);color:var(--ink)}label.a.genis{grid-column:1/-1}
+.kagitlar{margin-top:24px;background:#8b9194;padding:24px}#cikti{display:grid;gap:24px;width:max-content;margin:auto}
+.sayfa{color-scheme:light;background:#fff;color:#1d2224;width:210mm;min-height:297mm;padding:13mm;font:14px/1.45 Barlow,"Segoe UI",sans-serif;--ink:#1d2224;--soluk:#525a5e;--cizgi:#c9cdcf;--vurgu:#b52610;--bg:#fff;display:flex;flex-direction:column}
+.sayfa .bas{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #383e42;padding-bottom:10px;margin-bottom:16px}.sayfa .bas b{font:600 22px/1.15 "Barlow Semi Condensed",sans-serif;display:block}.sayfa .bas div:last-child{text-align:right}
+.sayfa h2{font-size:27px;margin-bottom:10px}.sayfa h3{font-size:18px;margin:14px 0 5px}.sayfa table{font-size:14px;margin:0}.sayfa th,.sayfa td{padding:7px 10px 7px 0}.sayfa tr,.sayfa figure,.sayfa .imza,.sayfa .kutu{break-inside:avoid}.sayfa .s{text-align:right}
+.sayfa .buyuk td{font-size:18px;padding-block:10px}.sayfa .sik th,.sayfa .sik td{padding-block:4px}.sayfa .foto{display:grid;grid-template-columns:3fr 2fr;gap:4mm}.sayfa .foto img{width:100%;height:62mm;object-fit:cover;display:block}
+.sayfa .kutu{display:grid;grid-template-columns:1fr 1fr;gap:0 10mm}.sayfa dl{margin:0}.sayfa dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--cizgi);padding:5px 0}.sayfa dt{color:var(--soluk)}.sayfa dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+.sayfa .topl{font-size:20px}.sayfa .notlar{white-space:pre-wrap;overflow-wrap:anywhere}.sayfa .imza{display:grid;grid-template-columns:1fr 1fr;gap:20mm;margin-top:auto;padding-top:13mm}.sayfa .imza span{border-top:1px solid #1d2224;padding-top:5px}
+.sayfa .alt{color:var(--soluk);font-size:13px;margin-top:auto;padding-top:14px}.sayfa .imza+.alt{margin-top:0}.sayfa svg{min-width:0!important;color:#5b6468}.sayfa svg text{fill:#1d2224}.sayfa svg .ol{fill:#b52610}.sayfa svg .sol{fill:#525a5e}.sayfa .olcu{stroke:#c92f17}.sayfa .kasa,.sayfa .dolu{fill:#b9c0c3;stroke:#22272a}.sayfa .baza{fill:#dfe3e4;stroke:#22272a}.sayfa .cam{fill:#8fd3c1;stroke:#2b6f5f}.sayfa .camy{fill:#e4f4ef;stroke:#2b6f5f}.sayfa .parla,.sayfa .acikk,.sayfa .yay{stroke:#2b6f5f}.sayfa .poz{fill:#22272a}.sayfa svg .pozy{fill:#fff}.sayfa .kol{fill:#22272a}.sayfa .delik{fill:#fff;stroke:#22272a}.sayfa .ince2{stroke:#22272a}.sayfa .boru{fill:#0001;stroke:#22272a}.sayfa .eksen{stroke:#c92f17}.sayfa .duvar,.sayfa .tarali{stroke:#5b6468}
+.sayfa .dcl{gap:8mm}.sayfa .dc{flex:0 0 43mm}.sayfa .scroll{overflow:visible}.sayfa figcaption p{color:#525a5e}.sayfa thead{display:table-header-group}
+@page{size:A4;margin:12mm}
+@media print{body{background:#fff}header,main>:not(.onizle),.onizle .ic>:not(.kagitlar){display:none!important}.band,.kagitlar,.sayfa{padding:0;margin:0;background:#fff}.ic{max-width:none}.kagitlar{overflow:visible}#cikti{display:block;width:auto}.sayfa{width:auto;min-height:272mm;break-after:page}.sayfa:last-child{break-after:auto}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 @media(max-width:760px){.dsatir{grid-template-columns:repeat(2,minmax(0,1fr))}.dsatir strong{grid-column:1/-1}}
 @media(max-width:900px){.iki{grid-template-columns:minmax(0,1fr)}.cizimler{grid-template-columns:minmax(0,1fr)}figure.y,figure.g{grid-column:1/-1}}
 @media(max-width:600px){.ozet{grid-template-columns:repeat(2,minmax(0,1fr))}.kontrol{columns:1}table{font-size:14px}th,td{padding-right:7px}#sahne{height:62vh;min-height:400px}.stack td.boy{font-size:inherit}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--cizgi)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soluk);font-weight:400;font-size:14px}}
 </style>
 </head>
 <body>
-<header><div class="ic"><h1>L cam balkon, 150 × 150 × 185 cm</h1><p id="alt">Fırtına serisi, antrasit profil, 8 mm şeffaf cam, kol başına 3 katlanır kanat</p></div></header>
+<header><div class="ic"><h1>L cam balkon, 150 × 150 × 185 cm</h1><p id="alt">Gold serisi, antrasit profil, 8 mm şeffaf cam, kol başına 3 katlanır kanat</p></div></header>
 <main>
 <div id="sahne"><div id="bekle">Üç boyutlu görünüm hazırlanıyor…</div><div class="etiketler" aria-hidden="true"></div>
 <div class="zum"><button type="button" id="yakin" aria-label="Yakınlaş">+</button><button type="button" id="uzak" aria-label="Uzaklaş">−</button></div></div>
@@ -90,6 +104,7 @@ label.a select{font:500 17px Barlow,sans-serif;height:46px;width:100%;padding:0 
 <label class="kay" for="acik"><span>Kapalı</span><input type="range" id="acik" min="0" max="100" value="0" aria-label="Kanat açıklığı"><span>Açık</span></label>
 <label class="sec" for="olcu"><input type="checkbox" id="olcu" checked>Ölçüler</label>
 <label class="sec" for="patlat"><input type="checkbox" id="patlat">Parçalara ayır</label>
+<a class="dugme" href="#cikti-al">Çıktı al</a>
 <button type="button" id="resim">Görüntüyü indir</button>
 </div></div>
 
@@ -103,8 +118,11 @@ label.a select{font:500 17px Barlow,sans-serif;height:46px;width:100%;padding:0 
 <div id="delikler"></div>
 <div class="dug"><button type="button" id="ekle-menfez">Menfez deliği ekle</button><button type="button" id="ekle-kombi">Kombi deliği ekle</button></div>
 <p id="uyari" role="status"></p>
-<details><summary>Profil payları (mm), yaklaşık değerler</summary>
-<p style="margin-bottom:14px">Bu değerler Fırtına serisinin kataloğundan alınmadı; 8 mm katlanır sistemler için yaklaşık paylardır. Tedarikçinizin paylarını yazınca bütün boylar ve çizimler yenilenir.</p>
+<details><summary>Seri, renk ve cam</summary><div class="alanlar" id="b-urun"></div></details>
+<details><summary>Firma ve müşteri bilgileri</summary><div class="alanlar" id="b-kisi"></div></details>
+<details><summary>Fiyat</summary><p style="margin-bottom:14px">m² fiyatı boşsa çıktıda fiyat görünmez.</p><div class="alanlar" id="b-fiyat"></div></details>
+<details><summary>Profil payları, kesim ve stok (mm), yaklaşık değerler</summary>
+<p style="margin-bottom:14px">Kanat sınırları ve stok boyları Balcosan Gold kataloğundandır. Katalogda kesim payı verilmediği için diğer değerler yaklaşıktır. Kendi tedarikçinizin paylarını yazınca bütün boylar ve çizimler yenilenir.</p>
 <div class="alanlar" id="pay"></div></details>
 <div class="dug"><button type="button" id="sifirla">İlk ölçülere dön</button></div>
 </form></div></section>
@@ -120,9 +138,9 @@ label.a select{font:500 17px Barlow,sans-serif;height:46px;width:100%;padding:0 
 
 <section class="band"><div class="ic"><h2>Kesim listesi</h2>
 <div class="iki">
-<div><h3>Cam</h3><table><thead><tr><th>Kanat<th class="s">En<th class="s">Boy<th class="s">m²<th class="s">kg<th>Delik</tr></thead><tbody id="t-cam"></tbody><tfoot id="f-cam"></tfoot></table><p class="notc">8 mm şeffaf, temperli, dört kenarı rodajlı. Ölçüler mm.</p></div>
+<div><h3>Cam</h3><table><thead><tr><th>Kanat<th class="s">En<th class="s">Boy<th class="s">m²<th class="s">kg<th>Delik</tr></thead><tbody id="t-cam"></tbody><tfoot id="f-cam"></tfoot></table><p class="notc" id="cam-not"></p></div>
 <div><h3>Cam boyu nasıl çıktı?</h3><div class="zincir" id="zincir" aria-hidden="true"></div><ul class="hesap" id="h-boy"></ul></div>
-<div><h3>Antrasit profil</h3><table class="stack"><thead><tr><th>Profil<th>Boy<th>Adet<th>Kesim<th>6 m boy</tr></thead><tbody id="t-pro"></tbody></table><p class="notc">6 m boy sayısı 5 mm testere payıyla hesaplandı. Gönyeli parçalarda boy, dış kenar ölçüsüdür.</p></div>
+<div><h3>Profil</h3><table class="stack"><thead><tr><th>Profil<th>Boy<th>Adet<th>Kesim<th>Stok boy</tr></thead><tbody id="t-pro"></tbody></table><p class="notc"><span id="stok-not"></span> Gönyeli parçalarda boy, dış kenar ölçüsüdür.</p></div>
 <div><h3>Cam eni nasıl çıktı?</h3><ul class="hesap" id="h-en"></ul></div>
 </div>
 <h3 style="margin-top:44px">Aksesuar ve sarf</h3>
@@ -131,9 +149,15 @@ label.a select{font:500 17px Barlow,sans-serif;height:46px;width:100%;padding:0 
 <div class="dug"><button type="button" id="csv">Kesim listesini indir</button><button type="button" id="kopya">Listeyi kopyala</button><span id="durum" role="status" style="align-self:center"></span></div>
 </div></section>
 
+<section class="band onizle" id="cikti-al"><div class="ic"><h2>Müşteri çıktısı</h2><p style="margin-top:8px" id="cikti-not"></p>
+<div class="dug sayfasec" role="group" aria-label="Çıktıya girecek sayfalar"></div>
+<div class="dug"><button type="button" id="yazdir" class="asil">Yazdır veya PDF kaydet</button><span id="durum2" role="status" style="align-self:center"></span></div>
+<div class="scroll kagitlar" tabindex="0" aria-label="Çıktı ön izlemesi"><div id="cikti"></div></div>
+</div></section>
+
 <section class="band kor"><div class="ic"><h2>Sipariş vermeden önce</h2>
 <ul class="kontrol">
-<li>Kasa, baza ve cam paylarını Fırtına serisini satan firmanın kesim tablosuyla karşılaştırın.</li>
+<li>Kasa, baza ve cam paylarını Gold serisini satan firmanın kesim tablosuyla karşılaştırın.</li>
 <li>Camı kasa montajından sonra alınan ölçüyle sipariş edin. Temperli cam sonradan kesilemez.</li>
 <li>Menfez ve kombi delikleri camın temperlenmesinden önce açılır. Delik çapını, alınan menfezin ve kombi baca setinin montaj kılavuzundan kontrol edin.</li>
 <li>Kombi bacasının camdan geçip geçemeyeceğini, menfezin gerekli kesitini ve yerini gaz dağıtım şirketine ya da yetkili tesisat firmasına onaylatın. Kapanan balkonda bu bir can güvenliği konusudur.</li>
@@ -152,6 +176,7 @@ label.a select{font:500 17px Barlow,sans-serif;height:46px;width:100%;padding:0 
 <script src="hesap.js"></script>
 <script src="cizim.js"></script>
 <script src="sahne.js"></script>
+<script src="cikti.js"></script>
 <script src="uygulama.js"></script>
 </body>
 </html>

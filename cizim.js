@@ -126,7 +126,7 @@
     const x = 80;
     s += ok(g + 14, tav - 10, x, tav - 10, 'Tavan', f) + ok(g - 4, tav + 2, x, tav + 6, `Montaj payı ${sayi(p.tavanPayi)}`, f) + ok(g - 6, uT + 26, x, uT + 24, 'Üst kasa', f) + ok(o + 6, uK - 13, x, uT + 43, 'Kılavuz pim', f)
       + ok(bx + p.bazaG - 4, uB + 14, x, uB + 14, 'Üst kanat bazası', f) + ok(o + 7, u1 - 5, x, u1 - 2, 'Cam sıkma fitili', f)
-      + ok(o + 2, kir + 12, x, kir + 8, '8 mm şeffaf temperli cam', f) + ok(o + 3, c0 - 3, x, b0 - p.bazaH + 12, `Cam girişi ${sayi(p.camGir)}`, f) + ok(bx + p.bazaG - 4, b0 - 8, x, b0 - 14, 'Alt kanat bazası', f)
+      + ok(o + 2, kir + 12, x, kir + 8, `${p.cam} mm cam`, f) + ok(o + 3, c0 - 3, x, b0 - p.bazaH + 12, `Cam girişi ${sayi(p.camGir)}`, f) + ok(bx + p.bazaG - 4, b0 - 8, x, b0 - 14, 'Alt kanat bazası', f)
       + ok(o + 7, b0 + p.kasaBosluk + 13, x, b0 + 14, 'Taşıyıcı teker', f) + ok(g - 8, -22, x, -20, 'Alt kasa (ray)', f) + ok(g + 14, 7, x, 7, 'Mermer', f);
     return svg(-68, tav - 26, 246, 74 - tav, 'Düşey kesit, alt ve üst düğüm', s, 340);
   }
@@ -143,7 +143,7 @@
     const u = o + p.koseBosluk + 5, k = p.cam / 2 + 2;          // şeffaf köşe fitili
     s += `<path class="kfit" d="${yol([[o - k, o - k], [u, o - k], [u, o + k], [o + k, o + k], [o + k, u], [o - k, u]])}"/>`;
     s += yatay(o, o + p.koseBosluk, -10, -1, sayi(p.koseBosluk), f) + dusey(0, g, -10, -1, sayi(g), f);
-    s += ok(g - 5, g - 5, 92, 74, '45° gönye kesim', f) + ok(o + k - 1, o + 12, 92, 92, 'Şeffaf 90° köşe fitili', f) + ok(o + 9, 104, 92, 110, 'Kanat bazası', f) + ok(o + 2, 120, 92, 128, '8 mm cam', f) + ok(g - 4, 140, 92, 146, 'Kasa', f);
+    s += ok(g - 5, g - 5, 92, 74, '45° gönye kesim', f) + ok(o + k - 1, o + 12, 92, 92, 'Şeffaf 90° köşe fitili', f) + ok(o + 9, 104, 92, 110, 'Kanat bazası', f) + ok(o + 2, 120, 92, 128, `${p.cam} mm cam`, f) + ok(g - 4, 140, 92, 146, 'Kasa', f);
     s += yazi(L + 3, o + 2.5, B.ad + B.n, f) + yazi(o, L + 9, A.ad + A.n, f, '', 'text-anchor="middle"') + yazi(-16, -22, 'Dış köşe', f);
     return svg(-26, -32, 226, 214, 'Köşe birleşimi, üstten detay', s, 340);
   }
