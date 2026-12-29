@@ -130,6 +130,7 @@
       camYansi: new THREE.MeshStandardMaterial({ color: 0x000000, roughness: .015, metalness: 0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, envMap: camOrtam, envMapIntensity: .38 }),
       camKenar: std({ color: 0x5fae98, roughness: .15, transparent: true, opacity: .8, envMapIntensity: 1.3 }),
       fitil: std({ color: 0xe8f1ef, roughness: .25, transparent: true, opacity: .5, depthWrite: false }),
+      bos: new THREE.MeshBasicMaterial({ visible: false }),
       olcu: new THREE.MeshBasicMaterial({ color: 0xe5391f, toneMapped: false })
     };
 
@@ -159,6 +160,27 @@
       const n = new THREE.Mesh(g, m); n.castShadow = n.receiveShadow = true; return n;
     }
 
+    /* Menfez ve baca borusu; panel içinde -z dışarı, +z içeri. Boru ve menfez biçimi temsilidir. */
+    function delikParca(a, d, y) {
+      const boru = (r0, r1, z0, z1, m) => {                    // içi boş silindir
+        const s = new THREE.Shape(); s.absarc(0, 0, r1, 0, Math.PI * 2); const h = new THREE.Path(); h.absarc(0, 0, r0, 0, Math.PI * 2, true); s.holes.push(h);
+        const q = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: z1 - z0, bevelEnabled: false, curveSegments: 40 }), m); q.position.set(d.lx, y, z0); q.castShadow = q.receiveShadow = true; a.add(q);
+      };
+      const r = d.r;
+      if (d.tur === 'menfez') {
+        boru(r - .006, r - .001, -.007, .007, mt.beyaz); boru(r - .006, r + .011, -.0075, -.004, mt.beyaz); boru(r - .006, r + .011, .004, .0075, mt.beyaz);
+        for (let v = -r + .014; v < r - .008; v += .013) {
+          const w = Math.sqrt(Math.max(0, (r - .006) ** 2 - v * v)); if (w < .008) continue;
+          const l = new THREE.Mesh(new THREE.BoxGeometry(2 * w, .0016, .013), mt.beyaz); l.position.set(d.lx, y + v, 0); l.rotation.x = -.6; l.castShadow = true; a.add(l);
+        }
+      } else {
+        const b = r - .005;
+        boru(b, r + .014, -.0075, -.004, mt.koyu); boru(b, r + .014, .004, .0075, mt.koyu);
+        boru(b * .9, b, -.2, .3, mt.beyaz); boru(b * .5, b * .56, -.235, .3, mt.celik);
+        boru(b * .9, b + .004, -.2, -.185, mt.alu); boru(b * .9, b + .005, .27, .3, mt.koyu);
+      }
+    }
+
     function kolKur(k, ayna) {
       const p = R.p, g = new THREE.Group(), kasa = Hesap.kasaKesit(p.kasaG, p.altKasa), kasaU = Hesap.kasaKesit(p.kasaG, p.ustKasa);
       if (ayna) { g.matrixAutoUpdate = false; g.matrix.set(0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1); }
@@ -177,10 +199,14 @@
         const ab = profil(baza, k.cam, mt.alu); ab.position.set(-cw, 0, -bg / 2);
         const ub = profil(baza, k.cam, mt.alu, false, p.bazaH); ub.position.set(-cw, kh - bh, -bg / 2); a.add(ab, ub);
         const cy = (p.bazaH - p.camGir) * M, ck = p.cam * M;
-        const cg = new THREE.BoxGeometry(cw - .001, ch, ck);
-        const ton = new THREE.Mesh(cg, [mt.camKenar, mt.camKenar, mt.camKenar, mt.camKenar, mt.camTon, mt.camTon]);
-        ton.position.set(-cw / 2, cy + ch / 2, 0); ton.renderOrder = 2; a.add(ton);
-        const yan = new THREE.Mesh(new THREE.BoxGeometry(cw - .004, ch, ck + .0004), mt.camYansi); yan.position.copy(ton.position); yan.renderOrder = 3; a.add(yan);
+        const dl = R.delikler.filter(d => d.kanat === q.kod).map(d => ({ ...d, r: d.cap / 2 * M, lx: ayna ? -d.x * M : -cw + d.x * M, ly: d.y * M }));
+        const cs = new THREE.Shape([[-cw + .0005, 0], [-.0005, 0], [-.0005, ch], [-cw + .0005, ch]].map(n => new THREE.Vector2(...n)));
+        dl.forEach(d => { const h = new THREE.Path(); h.absarc(d.lx, d.ly, d.r, 0, Math.PI * 2, true); cs.holes.push(h); });
+        const cg = new THREE.ExtrudeGeometry(cs, { depth: ck, bevelEnabled: false, curveSegments: 40 });
+        const ton = new THREE.Mesh(cg, [mt.camTon, mt.camKenar]);
+        ton.position.set(0, cy, -ck / 2); ton.renderOrder = 2; a.add(ton);
+        const yan = new THREE.Mesh(cg, [mt.camYansi, mt.bos]); yan.position.copy(ton.position); yan.renderOrder = 3; a.add(yan);
+        dl.forEach(d => delikParca(a, d, cy + d.ly));
         // Cam sıkma fitilleri
         for (const z of [-1, 1]) for (const yy of [bh - .006, kh - bh - .001]) kutu(-cw, yy, z > 0 ? ck / 2 : -.0098, 0, yy + .0075, z > 0 ? .0098 : -ck / 2, mt.koyu, a, false);
         // Uç kapakları
@@ -194,12 +220,12 @@
           const pim = new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, .02, 16), mt.celik); pim.position.set(x, yy, 0); a.add(pim);
           const tk = new THREE.Mesh(new THREE.CylinderGeometry(.0095, .0095, .008, 24), mt.koyu); tk.position.set(x, yy + (yy < 0 ? -.012 : .012), 0); a.add(tk);
         }
-        if (i === 0) {                                       // kilitli açma kolu
+        if (i === 0 && k.oynar) {                                       // kilitli açma kolu
           const z = bg / 2, kx = -cw + .06;
           kutu(kx - .016, .006, z, kx + .016, .04, z + .006, mt.celik, a); kutu(kx - .006, .017, z + .006, kx + .006, .029, z + .024, mt.celik, a); kutu(kx - .006, .017, z + .018, kx + .085, .029, z + .026, mt.celik, a);
           kutu(kx - .014, kh - .038, z, kx + .014, kh - .008, z + .008, mt.celik, a);
         }
-        a.userData = { q, i, y }; g.add(a); kanatlar.push(a);
+        a.userData = { q, i, y, sabit: i >= k.oynar }; g.add(a); kanatlar.push(a);
       });
       kok.add(g);
     }
@@ -280,7 +306,7 @@
       const yum = t => t * t * (3 - 2 * t);
       for (const a of kanatlar) {
         const { q, i, y } = a.userData;
-        const adet = Math.max(R.A.n, R.B.n), t = Math.min(1, Math.max(0, acik * adet - i));
+        const adet = Math.max(1, R.A.oynar, R.B.oynar), t = a.userData.sabit ? 0 : Math.min(1, Math.max(0, acik * adet - i));
         const kay = yum(Math.min(1, t / .5)), don = yum(Math.max(0, (t - .42) / .58));
         const duvar = (R.p[a.userData.kol] - R.p.duvarPayi - R.p.yan - R.p.bazaG / 2 - 2 - i * (R.p.bazaG + 2)) * M;
         a.position.x = q.duvarUc * M + (duvar - q.duvarUc * M) * (i === 0 ? yum(t) : kay);

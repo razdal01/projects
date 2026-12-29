@@ -27,16 +27,46 @@
     return { ad, L, n, ray, rayIc: ray - p.kasaG, net, cam, kanatlar };
   }
 
-  function hesapla(giris) {
+  const DELIK = { menfez: { ad: 'Menfez', cap: 150 }, kombi: { ad: 'Kombi bacası', cap: 110 } };
+
+  /* Delik: {tur, kanat, cap, x, y}. x: camın sol kenarından (içeriden bakışta), y: cam alt kenarından delik merkezine */
+  function delikKontrol(dl, kollar, camH, p, uyari) {
+    const gecerli = [];
+    dl.forEach((d, i) => {
+      const k = kollar.find(q => q.ad === d.kanat[0]), no = +d.kanat.slice(1), ad = `${DELIK[d.tur].ad} deliği (${d.kanat})`;
+      if (!k || no > k.n) { uyari.push(`${ad}: bu kanat artık yok, başka kanat seçin.`); return; }
+      const r = d.cap / 2, kenar = 2 * p.cam, dus = Math.max(kenar, p.camGir + 10);
+      if (d.x - r < 1 || d.x + r > k.cam - 1 || d.y - r < p.camGir || d.y + r > camH - p.camGir) { uyari.push(`${ad}: delik camın görünen alanına sığmıyor, listeye alınmadı. Yerini ya da çapını değiştirin.`); return; }
+      const cakisan = gecerli.find(q => q.kanat === d.kanat && Math.hypot(q.x - d.x, q.y - d.y) < r + q.cap / 2 + kenar);
+      if (cakisan) { uyari.push(`${ad}: aynı camdaki diğer deliğe çok yakın, listeye alınmadı. Arada en az ${kenar} mm cam kalmalı.`); return; }
+      if (Math.min(d.x - r, k.cam - d.x - r) < kenar || Math.min(d.y - r, camH - d.y - r) < dus) uyari.push(`${ad}: kenara çok yakın. Yanlarda en az ${kenar} mm, altta ve üstte en az ${dus} mm cam bırakın.`);
+      if (d.cap > k.cam / 3) uyari.push(`${ad}: çap cam eninin üçte birinden büyük; temperciye danışın.`);
+      gecerli.push({ ...d, sira: i, ad: DELIK[d.tur].ad });
+    });
+    return gecerli;
+  }
+
+  function hesapla(giris, delikGiris = []) {
     const p = Object.assign({}, VARSAYILAN, giris);
     const A = kol('A', p.a, p.na, p), B = kol('B', p.b, p.nb, p);
     const yanBoy = p.h - p.tavanPayi - p.altKasa - p.ustKasa;
     const kanatH = yanBoy - 2 * p.kasaBosluk;
     const camH = Math.floor(kanatH - 2 * p.bazaH + 2 * p.camGir);
 
+    const uyari = [], delikler = delikKontrol(delikGiris, [A, B], camH, p, uyari);
+    // Baca borusu geçen kanat sabittir; ondan köşeye doğru kalanlar da duvara kayamaz
+    [A, B].forEach(k => {
+      const nolar = delikler.filter(d => d.tur === 'kombi' && d.kanat[0] === k.ad).map(d => +d.kanat.slice(1));
+      k.oynar = nolar.length ? Math.min(...nolar) - 1 : k.n;
+      if (k.oynar < k.n - 1) uyari.push(`Kombi bacası ${k.ad}${k.oynar + 1} kanadında: bu kanat ve köşeye doğru kalanlar açılamaz. Yalnız bir kanadın sabit kalması için ${k.ad}${k.n} kanadını seçin.`);
+    });
+    const oynarKol = [A, B].filter(k => k.oynar), enCok = Math.max(A.oynar, B.oynar);
+    const uzanma = oynarKol.length ? Math.max(...oynarKol.map(k => k.cam)) + p.kasaG / 2 : 0;
+
     const camlar = [A, B].flatMap(k => k.kanatlar.map(q => {
-      const m2 = k.cam * camH / 1e6;
-      return { kod: q.kod, g: k.cam, y: camH, m2, kg: m2 * p.cam * CAM_KG };
+      const m2 = k.cam * camH / 1e6, dl = delikler.filter(d => d.kanat === q.kod);
+      const bosluk = dl.reduce((t, d) => t + Math.PI * d.cap * d.cap / 4e6, 0);
+      return { kod: q.kod, g: k.cam, y: camH, m2, kg: (m2 - bosluk) * p.cam * CAM_KG, delikler: dl };
     }));
     const adet = camlar.length;
     const camM2 = camlar.reduce((t, c) => t + c.m2, 0);
@@ -69,12 +99,12 @@
       ['Alt taşıyıcı teker', 2 * adet, 'adet', 'Kanat başına 2'],
       ['Üst kılavuz pim', 2 * adet, 'adet', 'Kanat başına 2'],
       ['Baza uç kapağı', 4 * adet, 'adet', 'Kanat başına 4, antrasit'],
-      ['Kilitli açma kolu', 2, 'adet', 'Kol başına 1; A1 ve B1 kanatlarında'],
+      ['Kilitli açma kolu', oynarKol.length, 'adet', oynarKol.map(k => k.ad + '1').join(' ve ') + ' kanadında'],
       ['Kasa vidası ve dübeli', 2 * (vida(A) + vida(B)) + 8, 'adet', 'En çok 400 mm arayla; yan profillerde 4’er adet'],
       ['Dış cephe silikonu', mt(4 * (p.a + p.b) + 4 * p.h), 'm', 'Kasa çevresi, iç ve dış hat']
-    ].map(([ad, miktar, birim, not]) => ({ ad, miktar, birim, not }));
+      , ...delikler.map(d => d.tur === 'menfez' ? ['Cam menfezi', 1, 'adet', `${d.kanat}, Ø ${d.cap} mm deliğe uygun`] : ['Baca geçiş contası', 1, 'adet', `${d.kanat}, Ø ${d.cap} mm deliğe uygun, ısıya dayanıklı`])
+    ].filter(q => q[1] > 0).map(([ad, miktar, birim, not]) => ({ ad, miktar, birim, not }));
 
-    const uyari = [];
     [A, B].forEach(k => {
       if (k.cam < 350) uyari.push(`${k.ad} kolunda cam ${k.cam} mm genişliğe iniyor; kanat sayısını azaltın.`);
       if (k.cam > 750) uyari.push(`${k.ad} kolunda cam ${k.cam} mm; katlanır kanat için geniş, kanat sayısını artırın.`);
@@ -82,7 +112,7 @@
     if (camH > 2000) uyari.push(`Cam yüksekliği ${camH} mm. 8 mm cam için bazı üreticiler 2 m sınırı veriyor; üreticiye danışın.`);
 
     return { p, A, B, yanBoy, kanatH, camH, camlar, adet, camM2, kg, profiller, aksesuar, uyari,
-      sistemM2: (p.a + p.b) * p.h / 1e6, toplanma: 30 * Math.max(A.n, B.n) + p.yan + p.duvarPayi };
+      sistemM2: (p.a + p.b) * p.h / 1e6, delikler, uzanma, toplanma: enCok ? 30 * enCok + p.yan + p.duvarPayi : 0 };
   }
 
   function stokBoy(parcalar) {              // en uzundan başlayarak 6 m boylara yerleştir
@@ -112,6 +142,6 @@
     };
   }
 
-  const api = { VARSAYILAN, hesapla, kasaKesit, bazaKesit, STOK };
+  const api = { VARSAYILAN, DELIK, hesapla, kasaKesit, bazaKesit, STOK };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else kok.Hesap = api;
 })(typeof self !== 'undefined' ? self : this);

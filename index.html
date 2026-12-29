@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>L cam balkon projesi</title>
-<meta name="claude:search" content="L şeklinde katlanır cam balkonun üç boyutlu görünümü, teknik çizimleri ve kesim listesi. Kişi ölçüleri ve profil paylarını değiştirir, kanatları açıp kapatır, cam ve profil boylarını okur ya da indirir. Antrasit profil, manzaralı balkon sahnesi, koyu zeminde kırmızı ölçü çizgileri. Cam balkon hesaplama, imalat föyü, balcony glazing configurator.">
+<meta name="claude:search" content="L şeklinde katlanır cam balkonun üç boyutlu görünümü, teknik çizimleri ve kesim listesi. Kişi ölçüleri ve profil paylarını değiştirir, cama menfez ve kombi baca deliği ekler, kanatları açıp kapatır, cam ve profil boylarını okur ya da indirir. Antrasit profil, manzaralı balkon sahnesi, koyu zeminde kırmızı ölçü çizgileri. Cam balkon hesaplama, imalat föyü, balcony glazing configurator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1d2022);--ink:light-dark(#22272a,#eef0ef);--soluk:light-dark(#5a6266,#aab1b3);--cizgi:light-dark(#d5d8d9,#43494c);--alan:light-dark(#f1f1ef,#292d2f);--vurgu:light-dark(#c92f17,#ff7d68);--kor:#383e42;--kor2:#2b3033}
@@ -71,6 +71,11 @@ tfoot td{font-weight:600;border-bottom:0}.notc{color:var(--soluk);margin-top:10p
 .zincir{display:flex;margin-top:14px;height:54px;border-radius:3px;overflow:hidden}.zincir i{display:block;border-right:2px solid var(--bg);background:#383e42}.zincir i.c{background:#8fd3c1}
 .hesap{margin:12px 0 0;padding:0;list-style:none}.hesap li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--cizgi);padding:7px 0}.hesap li:last-child{font-weight:600;border:0}.hesap b{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
 .kontrol{columns:2;column-gap:44px;padding-left:20px;margin:22px 0 0}.kontrol li{break-inside:avoid;margin-bottom:12px;padding-left:4px}.kontrol li::marker{color:#ff8f7c}
+.delik{fill:#383e42;stroke:#fff;stroke-width:1.6}.ince2{stroke:#fff;fill:none;stroke-width:1}.eksen{stroke:#ff9c8b;fill:none;stroke-width:.9;stroke-dasharray:9 4 2 4}.boru{fill:#f3f4f34d;stroke:#fff;stroke-width:1.2}
+.dcl{display:flex;flex-wrap:wrap;gap:36px;grid-column:1/-1}.dc{flex:0 1 400px}
+.dsatir{display:grid;grid-template-columns:minmax(130px,1.2fr) repeat(4,minmax(0,1fr)) auto;gap:14px;align-items:end;padding:14px 0;border-bottom:1px solid var(--cizgi)}.dsatir strong{align-self:center}
+label.a select{font:500 17px Barlow,sans-serif;height:46px;width:100%;padding:0 8px;border:1px solid var(--cizgi);border-radius:4px;background:var(--alan);color:var(--ink)}
+@media(max-width:760px){.dsatir{grid-template-columns:repeat(2,minmax(0,1fr))}.dsatir strong{grid-column:1/-1}}
 @media(max-width:900px){.iki{grid-template-columns:minmax(0,1fr)}.cizimler{grid-template-columns:minmax(0,1fr)}figure.y,figure.g{grid-column:1/-1}}
 @media(max-width:600px){.ozet{grid-template-columns:repeat(2,minmax(0,1fr))}.kontrol{columns:1}table{font-size:14px}th,td{padding-right:7px}#sahne{height:62vh;min-height:400px}.stack td.boy{font-size:inherit}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--cizgi)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soluk);font-weight:400;font-size:14px}}
 </style>
@@ -93,6 +98,10 @@ tfoot td{font-weight:600;border-bottom:0}.notc{color:var(--soluk);margin-top:10p
 <form id="form" autocomplete="off">
 <h2>Ölçüler</h2>
 <div class="alanlar" id="ana" style="margin-top:16px"></div>
+<h3 style="margin-top:32px">Cam delikleri</h3>
+<p class="notc" style="margin-top:6px">Yerler mm olarak delik merkezine verilir. Sol kenar, camın içeriden bakıştaki soludur.</p>
+<div id="delikler"></div>
+<div class="dug"><button type="button" id="ekle-menfez">Menfez deliği ekle</button><button type="button" id="ekle-kombi">Kombi deliği ekle</button></div>
 <p id="uyari" role="status"></p>
 <details><summary>Profil payları (mm), yaklaşık değerler</summary>
 <p style="margin-bottom:14px">Bu değerler Fırtına serisinin kataloğundan alınmadı; 8 mm katlanır sistemler için yaklaşık paylardır. Tedarikçinizin paylarını yazınca bütün boylar ve çizimler yenilenir.</p>
@@ -104,13 +113,14 @@ tfoot td{font-weight:600;border-bottom:0}.notc{color:var(--soluk);margin-top:10p
 <div class="cizimler">
 <figure class="tam"><figcaption><h3>İçten görünüş</h3><p>İki kol yan yana açılmış; köşe ortada, duvarlar iki uçta.</p></figcaption><div class="scroll" id="c-gorunus"></div></figure>
 <figure class="g"><figcaption><h3>Plan</h3><p>Kesikli çizgiler kanatların açıkken durduğu yeri gösterir.</p></figcaption><div class="scroll" id="c-plan"></div></figure>
+<div class="dcl" id="c-delik"></div>
 <figure class="y"><figcaption><h3>Düşey kesit</h3><p>Profil içleri temsilidir.</p></figcaption><div class="scroll" id="c-kesit"></div></figure>
 <figure class="y"><figcaption><h3>Köşe birleşimi</h3><p>Dikmesiz köşe, üstten bakış.</p></figcaption><div class="scroll" id="c-kose"></div></figure>
 </div></div></section>
 
 <section class="band"><div class="ic"><h2>Kesim listesi</h2>
 <div class="iki">
-<div><h3>Cam</h3><table><thead><tr><th>Kanat<th class="s">En<th class="s">Boy<th class="s">m²<th class="s">kg</tr></thead><tbody id="t-cam"></tbody><tfoot id="f-cam"></tfoot></table><p class="notc">8 mm şeffaf, temperli, dört kenarı rodajlı. Ölçüler mm.</p></div>
+<div><h3>Cam</h3><table><thead><tr><th>Kanat<th class="s">En<th class="s">Boy<th class="s">m²<th class="s">kg<th>Delik</tr></thead><tbody id="t-cam"></tbody><tfoot id="f-cam"></tfoot></table><p class="notc">8 mm şeffaf, temperli, dört kenarı rodajlı. Ölçüler mm.</p></div>
 <div><h3>Cam boyu nasıl çıktı?</h3><div class="zincir" id="zincir" aria-hidden="true"></div><ul class="hesap" id="h-boy"></ul></div>
 <div><h3>Antrasit profil</h3><table class="stack"><thead><tr><th>Profil<th>Boy<th>Adet<th>Kesim<th>6 m boy</tr></thead><tbody id="t-pro"></tbody></table><p class="notc">6 m boy sayısı 5 mm testere payıyla hesaplandı. Gönyeli parçalarda boy, dış kenar ölçüsüdür.</p></div>
 <div><h3>Cam eni nasıl çıktı?</h3><ul class="hesap" id="h-en"></ul></div>
@@ -125,6 +135,9 @@ tfoot td{font-weight:600;border-bottom:0}.notc{color:var(--soluk);margin-top:10p
 <ul class="kontrol">
 <li>Kasa, baza ve cam paylarını Fırtına serisini satan firmanın kesim tablosuyla karşılaştırın.</li>
 <li>Camı kasa montajından sonra alınan ölçüyle sipariş edin. Temperli cam sonradan kesilemez.</li>
+<li>Menfez ve kombi delikleri camın temperlenmesinden önce açılır. Delik çapını, alınan menfezin ve kombi baca setinin montaj kılavuzundan kontrol edin.</li>
+<li>Kombi bacasının camdan geçip geçemeyeceğini, menfezin gerekli kesitini ve yerini gaz dağıtım şirketine ya da yetkili tesisat firmasına onaylatın. Kapanan balkonda bu bir can güvenliği konusudur.</li>
+<li>Camdan <span id="tasma"></span> mm’den fazla taşan menfez, açılan kanatların üst üste toplanmasını engeller. İnce menfez seçin ya da deliği sabit cama alın.</li>
 <li>Yüksekliği her kolda sol, orta ve sağdan ölçün; en küçük değeri kullanın.</li>
 <li>Köşenin 90° olduğunu kontrol edin. Uçlardan 90 ve 120 cm işaretleyin; iki işaretin arası 150 cm olmalı.</li>
 <li>Mermerin terazisine bakın. Alt kasa eğimli mermerde takozla teraziye alınır.</li>
@@ -132,7 +145,7 @@ tfoot td{font-weight:600;border-bottom:0}.notc{color:var(--soluk);margin-top:10p
 <li>Tavanın vida tutacağından emin olun; alçıpan ya da asma tavana üst kasa bağlanmaz.</li>
 <li>Apartmanda cephe değişikliği için yönetim onayı gerekip gerekmediğini sorun.</li>
 </ul>
-<p style="margin-top:14px;color:#ccd1d2">Üç boyutlu görünümde parapet 90 cm kabul edildi. Kapı, zemin, eşya ve manzara temsilidir. İçten görünüşte yan duvarlar, balkonun tamamı görünsün diye kaldırıldı.</p>
+<p style="margin-top:14px;color:#ccd1d2">Üç boyutlu görünümde parapet 90 cm kabul edildi. Kapı, zemin, eşya, manzara, menfez ve boru biçimleri temsilidir. İçten görünüşte yan duvarlar, balkonun tamamı görünsün diye kaldırıldı.</p>
 </div></section>
 </main>
 <script src="vendor/three.min.js"></script>

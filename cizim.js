@@ -28,12 +28,16 @@
       k.kanatlar.forEach((q, i) => {
         t += K(q.koseUc, o - p.bazaG / 2, q.duvarUc, o + p.bazaG / 2, 'baza') + K(q.koseUc, o - p.cam / 2, q.duvarUc, o + p.cam / 2, 'cam');
         const dx = k.L - p.duvarPayi - p.yan - p.bazaG / 2 - 2 - i * (p.bazaG + 2);
-        t += K(dx - p.bazaG / 2, o, dx + p.bazaG / 2, o + k.cam, 'acikk');
+        if (i < k.oynar) t += K(dx - p.bazaG / 2, o, dx + p.bazaG / 2, o + k.cam, 'acikk');
+        R.delikler.filter(d => d.kanat === q.kod).forEach(d => {
+          const m = ay ? q.duvarUc - d.x : q.koseUc + d.x, b = d.cap / 2;
+          t += d.tur === 'kombi' ? K(m - b, -28, m + b, 240, 'boru') : K(m - b, o - 9, m + b, o + 9, 'boru');
+        });
         const m = (q.koseUc + q.duvarUc) / 2, [x, y] = N(m, g + f * 1.5);
         t += `<circle class="poz" cx="${x}" cy="${y}" r="${f * .95}"/>` + yazi(x, y + f * .32, q.kod, f * .9, 'pozy', 'text-anchor="middle"');
       });
       const q = k.kanatlar[0], uc = N(q.duvarUc, o + k.cam), bas = N(q.koseUc, o);
-      t += `<path class="yay" d="M${bas} A${k.cam} ${k.cam} 0 0 ${ay ? 1 : 0} ${uc}"/>`;
+      if (k.oynar) t += `<path class="yay" d="M${bas} A${k.cam} ${k.cam} 0 0 ${ay ? 1 : 0} ${uc}"/>`;
       return t;
     };
     s += kol(B, false) + kol(A, true);
@@ -43,6 +47,30 @@
     h.forEach(q => s += dusey(q.koseUc, q.duvarUc, -d * .8, -10, sayi(A.cam), f));
     s += yazi(b * .56, a * .60, 'Balkon içi', f * 1.25, '', 'text-anchor="middle"') + yazi(b * .56, a * .60 + f * 1.4, 'açık kanatlar duvar dibinde', f * .9, 'sol', 'text-anchor="middle"');
     return svg(-d * 3.1, -d * 3.1, b + 180 + d * 3.1, a + 180 + d * 3.1, 'Üstten plan', s, 620);
+  }
+
+  /* Menfez kanatçıklı, baca iç içe iki daire */
+  function daire(d, x, y) {
+    const r = d.cap / 2; let t = `<circle class="delik" cx="${x}" cy="${y}" r="${r}"/>`;
+    if (d.tur === 'kombi') return t + `<circle class="delik" cx="${x}" cy="${y}" r="${r * .55}"/>`;
+    for (let i = -2; i <= 2; i++) { const v = i * r / 3, w = Math.sqrt(r * r - v * v) * .88; t += `<path class="ince2" d="M${x - w} ${y + v}H${x + w}"/>`; }
+    return t;
+  }
+
+  /* Delinecek her cam için ayrı imalat resmi, içeriden bakış */
+  function delikli(R) {
+    return R.camlar.filter(c => c.delikler.length).map(c => {
+      const f = 46, d = 95, dl = [...c.delikler].sort((a, b) => a.y - b.y);
+      let s = kare(0, 0, c.g, c.y, 'camy') + yatay(0, c.g, c.y + d * (dl.length + 1), c.y + 8, sayi(c.g), f) + dusey(0, c.y, -d * (dl.length + 1), -8, sayi(c.y), f);
+      dl.forEach((q, i) => {
+        const y = c.y - q.y, r = q.cap / 2;
+        s += daire(q, q.x, y) + `<path class="eksen" d="M${q.x} ${y - r - 25}V${c.y}M0 ${y}H${q.x + r + 25}"/>`;
+        s += yatay(0, q.x, c.y + d * (i + 1), c.y + 8, sayi(q.x), f) + dusey(y, c.y, -d * (i + 1), -8, sayi(q.y), f);
+        s += yazi(c.g + 26, y - 4, `${q.tur === 'menfez' ? 'Menfez' : 'Kombi'}`, f) + yazi(c.g + 26, y + f, `Ø ${sayi(q.cap)}`, f, 'ol');
+      });
+      const sol = d * (dl.length + 1) + 70;
+      return `<figure class="dc"><figcaption><h3>${c.kod} camı</h3></figcaption><div class="scroll">${svg(-sol, -30, sol + c.g + 230, c.y + d * (dl.length + 1) + 60, c.kod + ' camı delik ölçüleri', s, 290)}</div></figure>`;
+    }).join('');
   }
 
   function gorunus(R) {
@@ -56,8 +84,12 @@
         t += K(q.koseUc, q.duvarUc, b0 + p.bazaH, b1 - p.bazaH, 'camy') + K(q.koseUc, q.duvarUc, b0, b0 + p.bazaH, 'dolu') + K(q.koseUc, q.duvarUc, b1 - p.bazaH, b1, 'dolu');
         t += `<path class="parla" d="M${m - k.cam * .22} ${H * .52}l${k.cam * .3} ${-k.cam * .42}M${m - k.cam * .1} ${H * .53}l${k.cam * .22} ${-k.cam * .31}"/>`;
         t += `<circle class="poz" cx="${m}" cy="${H * .7}" r="${f}"/>` + yazi(m, H * .7 + f * .34, q.kod, f * .92, 'pozy', 'text-anchor="middle"') + yazi(m, H * .7 + f * 2.2, `${sayi(k.cam)} × ${sayi(R.camH)}`, f * .86, '', 'text-anchor="middle"');
+        R.delikler.filter(d => d.kanat === q.kod).forEach(d => {
+          const dx = Math.min(X(q.koseUc), X(q.duvarUc)) + d.x, dy = H - c0 - d.y;
+          t += daire(d, dx, dy) + yazi(dx, dy + d.cap / 2 + f * 1.15, `${d.tur === 'menfez' ? 'Menfez' : 'Kombi'} Ø${sayi(d.cap)}`, f * .86, '', 'text-anchor="middle"');
+        });
         t += yatay(Math.min(X(q.koseUc), X(q.duvarUc)), Math.max(X(q.koseUc), X(q.duvarUc)), H + d * .95, H + 8, sayi(k.cam), f);
-        if (!i) t += K(q.koseUc + 40, q.koseUc + 130, b0 + 14, b0 + 30, 'kol');
+        if (!i && k.oynar) t += K(q.koseUc + 40, q.koseUc + 130, b0 + 14, b0 + 30, 'kol');
       });
       t += yatay(x0, x0 + k.L, H + d * 1.95, H + 8, sayi(k.L), f);
       return t + yazi(x0 + k.L / 2, -d * .55, k.ad + ' kolu (' + (sol ? 'sol' : 'sağ') + ')', f * 1.1, '', 'text-anchor="middle"');
@@ -116,5 +148,5 @@
     return svg(-26, -32, 226, 214, 'Köşe birleşimi, üstten detay', s, 340);
   }
 
-  window.Cizim = { plan, gorunus, dusKesit, kose, sayi };
+  window.Cizim = { plan, gorunus, delikli, dusKesit, kose, sayi };
 })();
