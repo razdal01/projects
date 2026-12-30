@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>RazdaL'ın projeleri</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="RazdaL'ın bütün projeleri tek bir 3D yolculukta: Türkiye Keşfi, $20 Draft, Kapıyı Aç, SlayerS ve bio sayfası.">
+<meta name="theme-color" content="#1b2f66">
+<meta property="og:title" content="RazdaL'ın projeleri">
+<meta property="og:description" content="Kaydır, dünyaların içinden geç.">
+<meta property="og:image" content="https://razdal01.github.io/projects/kapak.jpg">
+<meta property="og:url" content="https://razdal01.github.io/projects/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="font/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="lib/three.module.min.js">
+<link rel="stylesheet" href="style.css?v=3">
+</head>
+<body class="yukleniyor">
+<canvas id="dunya" aria-hidden="true"></canvas>
+<div id="etiketler" aria-hidden="true"></div>
+<div id="yukle" role="status"><div><i></i></div><p>Dünya kuruluyor</p></div>
+
+<header>
+  <a class="logo" href="#acilis">RazdaL</a>
+  <nav id="menu" aria-label="Bölümler"></nav>
+  <button id="ses" type="button" aria-pressed="false">Sesi aç</button>
+</header>
+<div id="cizgi" aria-hidden="true"><i></i></div>
+
+<main>
+  <section id="acilis" class="bolum">
+    <div class="sabit">
+      <div class="giris">
+        <h1>RazdaL'ın projeleri</h1>
+        <p>Yaptığım her şey bu denizin ötesinde.</p>
+        <span class="kaydir">Kaydır<i></i></span>
+      </div>
+    </div>
+  </section>
+  <div id="bolumler"></div>
+  <section id="son">
+    <h2>Hepsi burada</h2>
+    <ul id="liste"></ul>
+    <footer>
+      <a href="https://www.youtube.com/@RealRazdal">YouTube</a>
+      <a href="https://instagram.com/razdal01">Instagram</a>
+      <a href="https://discord.gg/75PWq8aZfx">Discord</a>
+      <a href="https://github.com/razdal01">GitHub</a>
+      <a class="basa" href="#acilis">Başa dön</a>
+    </footer>
+  </section>
+</main>
+<noscript><p style="padding:120px 24px;position:relative"><a href="https://razdal01.github.io/turkiye-kesfi/">Türkiye Keşfi</a> · <a href="https://razdal01.github.io/draft/">$20 Draft</a> · <a href="https://github.com/razdal01/kapiyi-ac/releases/latest">Kapıyı Aç</a> · <a href="https://github.com/razdal01/slayers">SlayerS</a> · <a href="https://razdal01.github.io/">RazdaL bio</a></p></noscript>
+<script src="projeler.js?v=3"></script>
+<script type="module" src="js/site.js"></script>
+</body>
+</html>
