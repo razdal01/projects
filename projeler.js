@@ -17,9 +17,9 @@ const PROJELER = [
   },
   {
     repo: 'kapiyi-ac', ad: 'Kapıyı Aç', tur: '3D korku oyunu', renk: '#ffb45c',
-    link: 'https://razdal01.github.io/kapiyi-ac/',
+    link: 'https://github.com/razdal01/kapiyi-ac/releases/latest',
     yazi: 'Karlı bir gece, bir fener ve senin seçimlerin. Kulaklığını tak, ışığı kapat.',
-    dugme: 'Kapıyı aç',
+    dugme: 'Windows için indir',
   },
   {
     repo: 'slayers', ad: 'SlayerS', tur: 'Web tarayıcı', renk: '#ff7a3c',
