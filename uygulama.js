@@ -53,6 +53,18 @@
   }
   const S = () => ({ ...d, kod: d.bilgi });
 
+  /* Geri dönüşü olan işlerden önce sorulur. Tarayıcının confirm penceresi claude.ai içinde engellendiği için kendi penceremiz var. */
+  let cevap = null;
+  const sor = (baslik, metin, evet) => new Promise(c => {
+    if (cevap) { c(false); return; } cevap = c; $('onay-baslik').textContent = baslik; $('onay-metin').textContent = metin; $('onay-evet').textContent = evet; $('onay').returnValue = ''; $('onay').showModal(); $('onay-hayir').focus();
+  });
+  $('onay').addEventListener('close', () => { const c = cevap; cevap = null; c?.($('onay').returnValue === 'evet'); });
+  $('onay-evet').onclick = () => $('onay').close('evet'); $('onay-hayir').onclick = () => $('onay').close('');
+  const es = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  /* Ekrandaki iş kayıtlıysa ya da hiç değişmediyse kaybolacak bir şey yoktur */
+  const kaybolur = () => { const y = gecerli(d); return !es(y, ilk()) && !Object.values(isler.al()).some(o => es(gecerli(o), y)); };
+  const isSor = () => kaybolur() ? sor('Ekrandaki iş kapanacak', 'Ekrandaki iş kaydedilmedi. Açacağınız iş onun yerine gelir. Emin misiniz?', 'Evet, aç') : Promise.resolve(true);
+
   function doldur() {
     HEP.forEach(([k, , , , b]) => { const e = $('g-' + k); e.value = oku(k) / b; e.removeAttribute('aria-invalid'); e.parentElement.hidden = CITA.has(k) && !d.p.cita; }); $('g-teker').parentElement.hidden = !!d.p.cita;
     B.forEach(([k]) => { $('b-' + k).value = d.bilgi[k]; }); ozelRenk(); kolFormu(); delikFormu(); seriFormu();
@@ -72,7 +84,11 @@
       ${N > 1 ? `<button type="button" data-kolsil="${i}">${h} kolunu sil</button>` : ''}</fieldset>`; }).join('');
     $('kol-ekle').disabled = N >= KOLMAX; for (const [a, v] of [['cephe', N], ['takim', d.takim], ['camsay', d.kollar.reduce((t, k) => t + k.n, 0)]]) if (document.activeElement !== $(a)) { $(a).value = v; $(a).removeAttribute('aria-invalid'); }
   }
-  $('sekil').onclick = e => { const q = Hesap.SEKIL[e.target.dataset.sekil]; if (!q) return; const o = kopyala(d); d.kollar = q.kollar(); d.acilar = [...q.acilar]; if (yenile(o)) { kolFormu(); delikFormu(); $('sekil').querySelector('[aria-pressed=true]')?.focus(); sahne?.git($('sahne').dataset.g || 'ic'); } };
+  $('sekil').onclick = async e => {
+    const q = Hesap.SEKIL[e.target.dataset.sekil]; if (!q) return;
+    const hazir = Object.values(Hesap.SEKIL).some(x => es(x.acilar, d.acilar) && es(x.kollar(), d.kollar.map(k => ({ ...k, en: k.en.some(Boolean) ? k.en : [] }))));
+    if (!hazir && !await sor(`${q.ad} şekline geçilsin mi?`, 'Girdiğiniz kol boyları, cam sayıları ve açılar hazır şeklin ilk değerlerine döner. Emin misiniz?', 'Evet, değiştir')) return;
+    const o = kopyala(d); d.kollar = q.kollar(); d.acilar = [...q.acilar]; if (yenile(o)) { kolFormu(); delikFormu(); $('sekil').querySelector('[aria-pressed=true]')?.focus(); sahne?.git($('sahne').dataset.g || 'ic'); } };
   for (const [a, mx, ad] of [['cephe', KOLMAX, 'Cephe sayısı'], ['takim', TMAX, 'Balkon adedi']]) $(a).addEventListener('input', e => {
     const v = parseFloat(e.target.value), ok = Number.isInteger(v) && v >= 1 && v <= mx; e.target.setAttribute('aria-invalid', !ok); if (!ok) { $('uyari').textContent = `${ad} 1 ile ${mx} arasında tam sayı olmalı.`; return; }
     if (a === 'takim') d.takim = v; else { Object.assign(d, Hesap.cephe(d.kollar, d.acilar, v)); kolFormu(); delikFormu(); } gecik();
@@ -108,17 +124,21 @@
   }
   function seriFormu() {
     const o = seriler.al(), sec = d.bilgi.seri, temel = sec === TEMEL.ad; $('seri').innerHTML = [...new Set([TEMEL.ad, ...Object.keys(o), sec])].map(a => `<option${a === sec ? ' selected' : ''}>${kac(a)}</option>`).join('');
-    $('seri-sil').hidden = !Object.hasOwn(o, sec); $('seri-sil').textContent = temel ? 'Fabrika ayarına dön' : 'Bu seriyi sil'; delete $('seri-sil').dataset.emin; $('seri-adla').hidden = temel || !Object.hasOwn(o, sec);
+    $('seri-sil').hidden = !Object.hasOwn(o, sec); $('seri-sil').textContent = temel ? 'Fabrika ayarına dön' : 'Bu seriyi sil'; $('seri-adla').hidden = temel || !Object.hasOwn(o, sec);
     $('seri-ac').textContent = !temel ? 'Kendi kaydettiğiniz seri.' : Object.hasOwn(o, sec) ? 'Bu seriyi kendi değerlerinizle değiştirdiniz.' : TEMEL.kaynak; seriIsaret();
   }
   const seriKoy = (ad, sil) => { const o = seriler.al(); if (sil) delete o[sil]; o[ad] = simdi(); if (!seriler.koy(o)) { seriDurum('Bu tarayıcı kayda izin vermiyor.'); return false; } d.bilgi.seri = ad; seriFormu(); yaz(); sakla(); return true; };
   const yeniAd = () => { const ad = $('seri-ad').value.trim().slice(0, 60), t = !ad ? 'Önce kutuya seri adını yazın.' : ad === TEMEL.ad || Object.hasOwn(seriler.al(), ad) ? 'Bu adda bir seri var; başka ad yazın.' : ''; if (t) { seriDurum(t); $('seri-ad').focus(); return ''; } return ad; };
-  $('seri').onchange = e => { const ad = e.target.value, q = seriBul(ad); if (!q) return; const o = kopyala(d); d.p = gecerliP(q.p); d.bilgi = gecerliBilgi({ ...d.bilgi, ...q.kod, seri: ad }); if (yenile(o)) doldur(); else seriFormu(); seriDurum(''); };
+  $('seri').onchange = async e => {
+    const ad = e.target.value, q = seriBul(ad), k = seriBul(d.bilgi.seri); if (!q) return;
+    if ((!k || !ayni(simdi(), k)) && !await sor(`“${ad}” serisine geçilsin mi?`, `“${d.bilgi.seri}” serisinde yaptığınız değişiklikler kaydedilmedi, geçince kaybolur. Emin misiniz?`, 'Evet, geç')) { seriFormu(); return; }
+    const o = kopyala(d); d.p = gecerliP(q.p); d.bilgi = gecerliBilgi({ ...d.bilgi, ...q.kod, seri: ad }); if (yenile(o)) doldur(); else seriFormu(); seriDurum(''); };
   $('seri-guncelle').onclick = () => { if (bozuk) return; if (seriKoy(d.bilgi.seri)) seriDurum(`“${d.bilgi.seri}” güncellendi. Yeni işler bu değerlerle açılır.`); };
   $('seri-kaydet').onclick = () => { if (bozuk) return; const ad = yeniAd(); if (ad && seriKoy(ad)) { seriDurum(`“${ad}” serisi kaydedildi.`); $('seri-ad').value = ''; } };
   $('seri-adla').onclick = () => { const eski = d.bilgi.seri, ad = yeniAd(), q = seriBul(eski); if (!ad || !q) return; const o = seriler.al(); delete o[eski]; o[ad] = q; if (!seriler.koy(o)) { seriDurum('Bu tarayıcı kayda izin vermiyor.'); return; } d.bilgi.seri = ad; seriFormu(); yaz(); sakla(); seriDurum(`“${eski}” adı “${ad}” oldu.`); $('seri-ad').value = ''; };
-  $('seri-sil').onclick = e => {
-    const ad = d.bilgi.seri, temel = ad === TEMEL.ad; if (!e.target.dataset.emin) { e.target.dataset.emin = 1; e.target.textContent = temel ? 'Dönmek için yine basın' : 'Silmek için yine basın'; return; }
+  $('seri-sil').onclick = async () => {
+    const ad = d.bilgi.seri, temel = ad === TEMEL.ad;
+    if (!await (temel ? sor('Fabrika ayarına dönülsün mü?', `“${ad}” serisinde kaydettiğiniz bütün değerler silinir, programın ilk değerleri gelir. Emin misiniz?`, 'Evet, dön') : sor(`“${ad}” silinsin mi?`, 'Kaydettiğiniz seri silinir ve geri getirilemez. Emin misiniz?', 'Evet, sil'))) return;
     const o = seriler.al(), eski = kopyala(d); delete o[ad]; seriler.koy(o); const q = seriBul(TEMEL.ad); d.p = gecerliP(q.p); Object.assign(d.bilgi, q.kod, { seri: TEMEL.ad }); if (yenile(eski)) doldur(); else seriFormu(); seriDurum(temel ? 'Fabrika ayarlarına dönüldü.' : `“${ad}” silindi.`);
   };
 
@@ -126,10 +146,12 @@
   const isListe = () => { const o = isler.al(), a = Object.keys(o); $('isler').innerHTML = a.length ? a.map(k => `<li><span><b>${kac(k)}</b> ${kac(o[k]?.ozet || '')}</span><button type="button" data-ac="${kac(k)}">Aç</button><button type="button" data-issil="${kac(k)}">Sil</button></li>`).join('') : '<li>Henüz kayıtlı iş yok.</li>'; };
   const durumIs = t => { $('is-durum').textContent = t; };
   const ac = o => { d = gecerli(o); if (Hesap.hesapla(S()).hata) { const b = d.bilgi; d = ilk(); d.bilgi = b; } if (Array.isArray(o?.sayfalar)) sayfalar = Cikti.SAYFA.map(q => q[0]).filter(k => o.sayfalar.includes(k)); sayfaSec(); doldur(); yaz(); sakla(); };
-  $('is-kaydet').onclick = () => { const ad = ($('is-ad').value.trim() || d.bilgi.musteri.trim()).slice(0, 60); if (!ad) { durumIs('Önce işe bir ad yazın.'); $('is-ad').focus(); return; } const o = isler.al(); o[ad] = { ...kopyala(d), sayfalar, ozet: `${Cikti.sekil(R)}, ${Cikti.olcu(R)}` }; durumIs(isler.koy(o) ? `“${ad}” kaydedildi.` : 'Bu tarayıcı kayda izin vermiyor; iş dosyası olarak indirin.'); isListe(); };
-  $('isler').onclick = e => { const { ac: a, issil: s } = e.target.dataset, o = isler.al(); if (a !== undefined) { ac(o[a]); $('is-ad').value = a; durumIs(`“${a}” açıldı.`); } else if (s !== undefined) { if (!e.target.dataset.emin) { e.target.dataset.emin = 1; e.target.textContent = 'Silmek için yine basın'; return; } delete o[s]; isler.koy(o); isListe(); durumIs(`“${s}” silindi.`); } };
+  $('is-kaydet').onclick = async () => { const ad = ($('is-ad').value.trim() || d.bilgi.musteri.trim()).slice(0, 60); if (!ad) { durumIs('Önce işe bir ad yazın.'); $('is-ad').focus(); return; } const o = isler.al();
+    if (Object.hasOwn(o, ad) && !es(gecerli(o[ad]), gecerli(d)) && !await sor(`“${ad}” değiştirilsin mi?`, 'Bu adda kayıtlı bir iş var. Ekrandaki iş onun yerine yazılır. Emin misiniz?', 'Evet, değiştir')) return;
+    o[ad] = { ...kopyala(d), sayfalar, ozet: `${Cikti.sekil(R)}, ${Cikti.olcu(R)}` }; durumIs(isler.koy(o) ? `“${ad}” kaydedildi.` : 'Bu tarayıcı kayda izin vermiyor; iş dosyası olarak indirin.'); isListe(); };
+  $('isler').onclick = async e => { const { ac: a, issil: s } = e.target.dataset, o = isler.al(); if (a !== undefined) { if (!await isSor()) return; ac(o[a]); $('is-ad').value = a; durumIs(`“${a}” açıldı.`); } else if (s !== undefined) { if (!await sor(`“${s}” silinsin mi?`, 'Kayıtlı iş silinir ve geri getirilemez. Emin misiniz?', 'Evet, sil')) return; delete o[s]; isler.koy(o); isListe(); durumIs(`“${s}” silindi.`); } };
   $('is-indir').onclick = () => indir(`cam-balkon-${PROGRAM}-is.json`, new Blob([JSON.stringify({ program: PROGRAM, ...d, sayfalar })], { type: 'application/json' }), 'is-durum');
-  $('is-dosya').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const o = JSON.parse(await f.text()); if (!o || !Array.isArray(o.kollar)) throw 0; if (o.program && o.program !== PROGRAM) { durumIs('Bu dosya diğer programa ait; orada açın.'); return; } ac(o); durumIs('İş dosyası açıldı.'); } catch { durumIs('Bu dosya bir iş dosyası değil.'); } };
+  $('is-dosya').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const o = JSON.parse(await f.text()); if (!o || !Array.isArray(o.kollar)) throw 0; if (o.program && o.program !== PROGRAM) { durumIs('Bu dosya diğer programa ait; orada açın.'); return; } if (!await isSor()) return; ac(o); durumIs('İş dosyası açıldı.'); } catch { durumIs('Bu dosya bir iş dosyası değil.'); } };
 
   /* Cam delikleri: her satır bir delik, değerler mm */
   const kanatVar = () => d.kollar.flatMap((k, i) => Array.from({ length: k.n }, (_, j) => Hesap.HARF[i] + (j + 1)));
@@ -211,7 +233,9 @@
   // Fare tekerleği kutudaki değeri değiştirmesin: kutudan çıkılır, sayfa kaymaya devam eder
   addEventListener('wheel', () => { const e = document.activeElement; if (e && (e.type === 'number' || e.type === 'date' || e.tagName === 'SELECT')) e.blur(); }, { capture: true, passive: true });
   $('form').addEventListener('submit', e => e.preventDefault());
-  $('sifirla').onclick = () => { const b = d.bilgi; d = ilk(); for (const [k] of [...B_KISI, ...B_FIYAT]) d.bilgi[k] = b[k]; doldur(); yaz(); sakla(); };
+  $('sifirla').onclick = async () => {
+    if (!await sor('İlk ölçülere dönülsün mü?', 'Girdiğiniz ölçüler, şekil, delikler, renk ve profil payları ilk hâline döner. Firma, müşteri ve fiyat bilgileri kalır. Emin misiniz?', 'Evet, dön')) return;
+    clearTimeout(bek); const b = d.bilgi; d = ilk(); for (const [k] of [...B_KISI, ...B_FIYAT]) d.bilgi[k] = b[k]; doldur(); yaz(); sakla(); };
 
   /* 3B kumandalar */
   const GORUNUM = [['ic', 'İçten'], ['dis', 'Dıştan'], ['kose', 'Köşe'], ['ray', 'Sağ uç'], ['ustten', 'Üstten']], gk = document.querySelector('.gorunum');
