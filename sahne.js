@@ -254,9 +254,11 @@
       if (sigar) {
         const c = G.kutle(W, 2400, 60); altKutle.push(cokgen(c, alt, T, mt.siva)); ust.push(cokgen(c, T, tepe, mt.siva)); kapak.push(cokgen(c, T, T + .002, mt.kesik, false));
         // İçten bakışta kamera yapının içindedir: kütle kalkar, açıklığın iki yanında yalnız cephe duvarı görünür
+        const ek = Math.max(0, Y.cap - 4), yb = 6000 + ek * 1000; // geniş balkonda kamera uzaklaşır, duvar da büyür
         const son = N - 1, e = (a, v, t) => [a[0] + v[0] * t, a[1] + v[1] * t];
-        if (N < 3) for (const [q, d, s] of [[G.pt[0], G.d[0], -1], [G.pt[N], G.d[son], 1]]) icDuvar.push(cokgen([e(q, d.n, 120), e(q, d.n, 140), e(e(q, d.n, 140), d.v, s * 6000), e(e(q, d.n, 120), d.v, s * 6000)], alt, tepe, mt.siva, false));
-        else { const [a, b] = c; const u = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / u, (b[1] - a[1]) / u], m = [-t[1], t[0]]; for (const [q, s] of [[G.pt[0], -1], [G.pt[N], 1]]) icDuvar.push(cokgen([q, e(q, m, 20), e(e(q, m, 20), t, s * 6000), e(q, t, s * 6000)], alt, tepe, mt.siva, false)); }
+        if (N < 3) for (const [q, d, s] of [[G.pt[0], G.d[0], -1], [G.pt[N], G.d[son], 1]]) icDuvar.push(cokgen([e(q, d.n, 120), e(q, d.n, 140), e(e(q, d.n, 140), d.v, s * yb), e(e(q, d.n, 120), d.v, s * yb)], alt - ek, tepe + ek, mt.siva, false));
+        else { const [a, b] = c; const u = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / u, (b[1] - a[1]) / u], m = [-t[1], t[0]]; for (const [q, s] of [[G.pt[0], -1], [G.pt[N], 1]]) icDuvar.push(cokgen([q, e(q, m, 20), e(e(q, m, 20), t, s * yb), e(q, t, s * yb)], alt - ek, tepe + ek, mt.siva, false)); }
+        if (N !== 2 && ek) { const [q, r] = [G.pt[0], G.pt[N]], l = [q, r, e(r, G.d[Math.floor(N / 2)].n, 20), e(q, G.d[Math.floor(N / 2)].n, 20)]; icDuvar.push(cokgen(l, tepe, tepe + ek, mt.siva, false), cokgen(l, alt - ek, -.2, mt.siva, false)); }
         // Balkon kapısı: düzde arkada, L'de sağ duvarda, çok kolluda cephede
         const [q, r] = N === 1 ? [G.arka[0], G.arka[1]] : [G.pt[N], N === 2 ? G.arka[0] : G.pt[0]], L = Math.hypot(r[0] - q[0], r[1] - q[1]) * M, v = [(r[0] - q[0]) * M / L, (r[1] - q[1]) * M / L];
         kapi = yer(q, { f: Math.atan2(v[1], v[0]) }); kok.add(kapi); const en = Math.min(.86, L - .4), x0 = N === 2 ? L - en - .1 : (L - en) / 2, x1 = x0 + en, ky = Math.min(2.12, T - .12);
@@ -324,7 +326,7 @@
 
     function kur(r) {
       R = r; P = r.S.parapet * M; H = r.h * M; kanatlar = []; ust = []; altKutle = []; kapak = []; icDuvar = []; ustKasalar = []; kapi = new THREE.Group();
-      const m = Math.floor(R.kollar.length / 2); let f = 0; for (let i = 0; i < m; i++) f -= (180 - R.acilar[i]) * DR; G = Hesap.geometri(R, f);
+      G = Hesap.geometri(R, Hesap.planYon(R.acilar));
       // Dışa bakış yönü, merkez ve yayılım: bütün kameralar bunlardan çıkar
       const w = G.d.reduce((t, d, i) => [t[0] - d.n[0] * R.kollar[i].L, t[1] - d.n[1] * R.kollar[i].L], [0, 0]), xs = G.pt.map(q => q[0]), zs = G.pt.map(q => q[1]), or = l => (Math.min(...l) + Math.max(...l)) / 2 * M;
       Y = { yon: Math.atan2(w[1], w[0]) / DR, x: or(xs), z: or(zs), cap: Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) * M }; if (Y.yon < 0) Y.yon += 360;
@@ -341,7 +343,7 @@
       dis: () => { const a = Y.yon + (R.kollar.length === 1 ? -20 : R.kollar.length === 2 ? 7 : -14); return { x: Y.x + .15 * Math.cos(Y.yon * DR + Math.PI), y: P + H * .4 + patlat * .16, z: Y.z + .15 * Math.sin(Y.yon * DR + Math.PI), r: Math.max(Y.cap * (R.kollar.length === 2 ? 1.45 : 1.25) + 1.2, H * 1.7 + 1) + patlat * .7, az: a, el: 8, fov: 36, s: [Y.yon - 48, Y.yon + 48, -12, 32, 2, 8], dar: 1.25 }; },
       ic: () => { // hedef en dıştaki nokta; bütün uçlar görüş açısına girene kadar geri çekil
         const a = Y.yon * DR + Math.PI, u = [Math.cos(a), Math.sin(a)], l = G.pt.map(q => [q[0] * M * u[0] + q[1] * M * u[1], q[1] * M * u[0] - q[0] * M * u[1]]), d0 = Math.min(...l.map(q => q[0])), y0 = (Math.min(...l.map(q => q[1])) + Math.max(...l.map(q => q[1]))) / 2;
-        const r = Math.max(...l.map(q => q[0] - d0 + Math.max(H * 1.25, Math.abs(q[1] - y0) * 1.3 + .15))); return { x: d0 * u[0] - y0 * u[1], y: P + H * .47, z: d0 * u[1] + y0 * u[0], r, az: Y.yon + 180, el: 4, fov: 50, s: [Y.yon + 159, Y.yon + 201, -8, 20, .8, 4], dar: 1.05 };
+        const r = Math.max(...l.map(q => q[0] - d0 + Math.max(H * 1.25, Math.abs(q[1] - y0) * 1.3 + .15))); return { x: d0 * u[0] - y0 * u[1], y: P + H * .47, z: d0 * u[1] + y0 * u[0], r, az: Y.yon + 180, el: Math.min(4, Math.asin(Math.min(1, H * .3 / r)) / DR), fov: 50, s: [Y.yon + 159, Y.yon + 201, -8, 20, .8, 4], dar: 1.05 };
       },
       kose: () => { const i = Math.floor(R.kollar.length / 2), w = R.acilar[i - 1] / 2, q = dunya(i, 60, 0, 60), a = G.d[i].f / DR + w; return { x: q.x, y: P + .1, z: q.z, r: .62, az: a + 2, el: 27, fov: 40, s: [a - 27, a + 27, 4, 70, .3, 1.6], dar: .8 }; },
       ray: () => { const i = R.kollar.length - 1, q = dunya(i, R.kollar[i].L - 100, 0, 40), a = G.d[i].f / DR + 90; return { x: q.x, y: P + .08, z: q.z, r: .66, az: a + 15, el: 24, fov: 40, s: [a - 30, a + 60, 4, 70, .3, 1.6], dar: .8 }; },
@@ -392,9 +394,11 @@
       const yakin = k.r < 1.7; olcuG.dis.visible = olcuVar && disari && !yakin; olcuG.ic.visible = olcuVar && !disari && !yakin && acik < .02 && patlat < .01;
       cizer.render(s, kam);
       const W = kap.clientWidth, Y = kap.clientHeight;
+      const dolu = [];                                         // üst üste binecek etiketi gizle
       for (const q of etiketler) {
         v.copy(q.n).project(kam); const g = q.g.visible && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
-        q.h.hidden = !g; if (g) q.h.style.transform = `translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * Y).toFixed(1)}px) translate(-50%,-50%)`;
+        const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * Y, en = q.h.textContent.length * 7.4 + 16, bin = g && dolu.some(d => Math.abs(d[0] - x) < (d[2] + en) / 2 && Math.abs(d[1] - y) < 26);
+        q.h.hidden = !g || bin; if (!q.h.hidden) { dolu.push([x, y, en]); q.h.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }
       }
     }
     function iste() { if (!bekle) { bekle = true; requestAnimationFrame(ciz); } }

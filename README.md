@@ -15,3 +15,5 @@
 - `sahne.js`: üç boyutlu sahne (three.js r160, `vendor/`).
 - `cikti.js`: müşteriye verilen A4 sayfaları.
 - `uygulama.js`: form, kayıtlı işler, listeler ve indirme.
+
+Çok cepheli balkonda kollar A'dan başlayarak adlanır (en çok 24 kol). `takim` aynı balkondan kaç adet yapılacağıdır; miktarlar ve fiyat onunla çarpılır.

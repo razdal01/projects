@@ -30,10 +30,9 @@
     const D = (a, b, c, d, s) => `<path class="${s}" d="${yol([N(a, c), N(b, c), N(b, d), N(a, d)])}"/>`, c = p.cam / 2, t = (p.cam - p.bosluk) / 2;
     return p.bosluk ? D(x0, x1, o - c, o - c + t, sinif) + D(x0, x1, o + c - t, o + c, sinif) + D(x0, x0 + 9, o - c + t, o + c - t, 'ara') + D(x1 - 9, x1, o - c + t, o + c - t, 'ara') : D(x0, x1, o - c, o + c, sinif);
   }
-  const planYon = R => { const m = Math.floor(R.kollar.length / 2); let f = 0; for (let i = 0; i < m; i++) f -= (180 - R.acilar[i]) * Math.PI / 180; return f; };
 
   function plan(R) {
-    const { p } = R, g = p.kasaG, o = g / 2, G = Hesap.geometri(R, planYon(R)), duv = 170, bina = R.donus <= 181, cok = bina ? G.kutle(duv, duv, 60) : [];
+    const { p } = R, g = p.kasaG, o = g / 2, G = Hesap.geometri(R, Hesap.planYon(R.acilar)), duv = 170, bina = R.donus <= 181, cok = bina ? G.kutle(duv, duv, 60) : [];
     const hep = [...G.pt, ...cok], xs = hep.map(q => q[0]), ys = hep.map(q => q[1]), W = Math.max(...xs) - Math.min(...xs), H = Math.max(...ys) - Math.min(...ys), f = Math.max(W * .8, H, 900) / 40, d = f * 2.1;
     let s = '', ust = '';
     if (bina) s += `<path class="duvar" fill="url(#tara)" d="${yol(cok)}"/>`;
@@ -50,11 +49,11 @@
           if (!q.sira) { const a = N(sol ? q.x1 : q.x0, o), b = N(sol ? q.x0 : q.x1, o + q.cam); ust += `<path class="yay" d="M${a.map(v => v.toFixed(1))} A${q.cam} ${q.cam} 0 0 ${sol ? 1 : 0} ${b.map(v => v.toFixed(1))}"/>`; }
         }
         R.delikler.filter(d => d.kanat === q.kod).forEach(d => { const m = q.x0 + d.x, b = d.cap / 2; ust += d.tur === 'kombi' ? D(m - b, m + b, -28, 240, 'boru') : D(m - b, m + b, o - p.cam / 2 - 5, o + p.cam / 2 + 5, 'boru'); });
-        const [x, y] = N((q.x0 + q.x1) / 2, g + f * 1.5);
-        ust += `<circle class="poz" cx="${x}" cy="${y}" r="${f * .95}"/>` + yazi(x, y + f * .32, q.kod, f * .85, 'pozy', 'text-anchor="middle"') + egik(N(q.x0, 0), N(q.x1, 0), -G.d[i].n[0], -G.d[i].n[1], 10, d * .8, sayi(q.cam), f);
+        const [x, y] = N((q.x0 + q.x1) / 2, g + f * 1.5); if (q.cam > f * 2.6) ust += `<circle class="poz" cx="${x}" cy="${y}" r="${f * .95}"/>` + yazi(x, y + f * .32, q.kod, f * .85, 'pozy', 'text-anchor="middle"') + egik(N(q.x0, 0), N(q.x1, 0), -G.d[i].n[0], -G.d[i].n[1], 10, d * .8, sayi(q.cam), f);
       });
-      ust += egik(G.pt[i], G.pt[i + 1], -G.d[i].n[0], -G.d[i].n[1], 10, d * 2.05, `${k.ad} kolu ${sayi(k.L)}`, f);
-      if (i) { const a = R.acilar[i - 1], b = N(g * k.sol.c + f * 3.4, g + f * 3.4 * k.sol.c / Math.max(.4, k.sol.c)); ust += yazi(b[0], b[1], sayi(a) + '°', f, 'sol', 'text-anchor="middle"'); }
+      ust += egik(G.pt[i], G.pt[i + 1], -G.d[i].n[0], -G.d[i].n[1], 10, d * 2.05, k.L > f * 6 ? `${k.ad} kolu ${sayi(k.L)}` : k.L > f * 1.9 ? sayi(k.L) : '', f);
+      if (!k.kanatlar.some(q => q.cam > f * 2.6)) { const [x, y] = N(k.L / 2, g + f * 1.5); ust += yazi(x, y + f * .3, k.ad, f, '', 'text-anchor="middle"'); }
+      if (i && (i === 1 || R.acilar[i - 1] !== R.acilar[i - 2]) && k.L > f * 6) { const a = R.acilar[i - 1], b = N(g * k.sol.c + f * 3.4, g + f * 3.4 * k.sol.c / Math.max(.4, k.sol.c)); ust += yazi(b[0], b[1], sayi(a) + '°', f, 'sol', 'text-anchor="middle"'); }
     });
     const c = G.ic.reduce((t, q) => [t[0] + q[0] / G.ic.length, t[1] + q[1] / G.ic.length], [0, 0]);
     ust += yazi(c[0], c[1] + (R.kollar.length === 1 ? f * 3 : f), 'Balkon içi', f * 1.15, '', 'text-anchor="middle"');
@@ -87,10 +86,11 @@
   }
 
   const g2 = p => p.kasaG / 2;
-  function gorunus(R) {
-    const { p } = R, H = R.h, ar = 210, top = R.kollar.reduce((t, k) => t + k.L, 0) + ar * (R.kollar.length - 1), f = Math.min(Math.max(top, 2000) / 64, Math.min(...R.camlar.map(c => c.g)) / 4.6), d = f * 2;
+  /* aralik: [ilk kol, son kol]; uzun işler çıktıda satırlara bölünür */
+  function gorunus(R, aralik) {
+    const { p } = R, [i0, i1] = aralik || [0, R.kollar.length - 1], KL = R.kollar.slice(i0, i1 + 1), H = R.h, ar = 210, top = KL.reduce((t, k) => t + k.L, 0) + ar * (KL.length - 1), f = Math.min(Math.max(top, 2000) / 64, Math.min(...KL.flatMap(k => k.kanatlar.map(q => q.cam))) / 4.6), d = f * 2;
     const y0 = p.altKasa, y1 = y0 + R.yanBoy, b0 = y0 + p.kasaBosluk, b1 = b0 + R.kanatH, c0 = b0 + p.bazaH - p.camGir; let s = '', bas = 0;
-    R.kollar.forEach((k, i) => {
+    KL.forEach((k, i) => {
       const x0 = bas, K = (u, w, a, b, c) => kare(+(x0 + u).toFixed(2), +(H - b).toFixed(2), +(w - u).toFixed(2), +(b - a).toFixed(2), c);
       s += K(k.r0, k.r1, 0, y0, 'dolu') + K(k.r0, k.r1, y1, y1 + p.ustKasa, 'dolu');
       if (k.sol.tip === 'duvar') s += K(k.r0, k.r0 + p.yanG, y0, y1, 'dolu') + kare(-110, -30, 110, H + 30, 'tarali" fill="url(#tara)');
@@ -108,13 +108,13 @@
         if (q.yigin && !q.sira) { const a = q.yigin === 'sol' ? q.x1 - 130 : q.x0 + 40; s += K(a, a + 90, b0 + 14, b0 + 30, 'kol'); }
       });
       s += yatay(x0, x0 + k.L, H + d * 1.95, H + 8, sayi(k.L), f) + yazi(x0 + k.L / 2, -d * .55, k.ad + ' kolu', f * 1.1, '', 'text-anchor="middle"');
-      if (i) s += dusey(0, H, x0 - ar / 2 + f * .5, x0 - 8, sayi(H), f) + yazi(x0 - ar / 2, -d * .55, sayi(R.acilar[i - 1]) + '°', f, 'sol', 'text-anchor="middle"');
+      if (i) s += dusey(0, H, x0 - ar / 2 + f * .5, x0 - 8, sayi(H), f) + yazi(x0 - ar / 2, -d * .55, sayi(R.acilar[i0 + i - 1]) + '°', f, 'sol', 'text-anchor="middle"');
       bas = x0 + k.L + ar;
     });
-    const son = bas - ar; if (R.kollar.length === 1) s += dusey(0, H, -110 - d * .75, -114, sayi(H), f);
+    const son = bas - ar; if (KL.length === 1) s += dusey(0, H, -110 - d * .75, -114, sayi(H), f);
     s += dusey(H - c0 - R.camH, H - c0, son + 110 + d * .75, son + 114, 'cam ' + sayi(R.camH), f);
-    const sol = R.kollar.length === 1 ? 130 + d * 1.4 : 130;
-    return svg(-sol, -d * 1.6, sol + son + 130 + d * .9, H + d * 4, 'İçten görünüş, kollar yan yana açılmış', s, Math.min(1500, 700 + R.adet * 40));
+    const sol = KL.length === 1 ? 130 + d * 1.4 : 130;
+    return svg(-sol, -d * 1.6, sol + son + 130 + d * .9, H + d * 4, 'İçten görünüş, kollar yan yana açılmış', s, Math.max(700, Math.min(6000, 380 + KL.reduce((t, k) => t + k.n, 0) * 62)));
   }
 
   const kesit = (k, x, y, ters) => {                          // y: profilin alt kotu (SVG, aşağı pozitif)

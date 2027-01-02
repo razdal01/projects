@@ -48,7 +48,7 @@ label.a input[aria-invalid=true]{border:2px solid var(--vurgu)}
 form>.dug,.dug{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 main .band:not(.kor) button{border-color:var(--soluk)}main .band:not(.kor) button:hover{background:var(--alan)}
 details{margin-top:18px;border-top:1px solid var(--cizgi)}summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}summary::before{content:"+";width:22px;font-size:20px}details[open] summary::before{content:"−"}
-#uyari{margin-top:14px;color:var(--vurgu);font-weight:500}
+#uyari{position:sticky;bottom:0;z-index:2;margin-top:14px;color:var(--vurgu);font-weight:500;background:var(--bg);max-width:none}#uyari:not(:empty){padding:10px 14px;border:2px solid var(--vurgu);border-radius:4px}.bayat{margin-top:12px;color:var(--vurgu);font-weight:600}
 .cizimler{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:44px 36px;margin-top:28px}
 figure{margin:0}figure.tam{grid-column:1/-1}figure.y{grid-column:span 6}figure.g{grid-column:3/11}
 figcaption{margin-bottom:10px}figcaption p{color:#ccd1d2;margin-top:3px}
@@ -87,7 +87,7 @@ textarea{font:400 16px/1.4 Barlow,sans-serif;width:100%;min-height:84px;padding:
 .sayfa .topl{font-size:20px}.sayfa .notlar{white-space:pre-wrap;overflow-wrap:anywhere}.sayfa .imza{display:grid;grid-template-columns:1fr 1fr;gap:20mm;margin-top:auto;padding-top:13mm}.sayfa .imza span{border-top:1px solid #1d2224;padding-top:5px}
 .sayfa .alt{color:var(--soluk);font-size:13px;margin-top:auto;padding-top:14px}.sayfa .imza+.alt{margin-top:0}.sayfa svg{min-width:0!important;color:#5b6468}.sayfa svg text{fill:#1d2224}.sayfa svg .ol{fill:#b52610}.sayfa svg .sol{fill:#525a5e}.sayfa .olcu{stroke:#c92f17}.sayfa .kasa,.sayfa .dolu{fill:#b9c0c3;stroke:#22272a}.sayfa .baza{fill:#dfe3e4;stroke:#22272a}.sayfa .cam{fill:#8fd3c1;stroke:#2b6f5f}.sayfa .camy{fill:#e4f4ef;stroke:#2b6f5f}.sayfa .parla,.sayfa .acikk,.sayfa .yay{stroke:#2b6f5f}.sayfa .poz{fill:#22272a}.sayfa svg .pozy{fill:#fff}.sayfa .kol{fill:#22272a}.sayfa .delik{fill:#fff;stroke:#22272a}.sayfa .ince2{stroke:#22272a}.sayfa .boru{fill:#0001;stroke:#22272a}.sayfa .eksen{stroke:#c92f17}.sayfa .duvar,.sayfa .tarali{stroke:#5b6468}
 .ara{fill:#14171a;stroke:#fff;stroke-width:.6}.citad{fill:#c9cfd1;stroke:#fff;stroke-width:1}.yon{fill:none;stroke:#fff;stroke-width:1.6}.sayfa .yon{stroke:#22272a}
-.sayfa .pln svg{max-height:90mm}.sayfa .grn svg{max-height:116mm}.sayfa .kisa img{height:41mm}.sayfa p{max-width:none}.sayfa .orta td{font-size:14.5px;padding-block:5px}.sayfa .aks td{font-size:13px;padding-block:4px}.sayfa .kucuk td{font-size:12px;padding-block:2.5px;line-height:1.3}
+.sayfa .pln svg{max-height:90mm}.sayfa .grn{break-inside:avoid;margin-bottom:4mm}.sayfa .cok svg{max-height:74mm!important}.sayfa th.s{white-space:nowrap}.sayfa .aks td:first-child{min-width:54mm}.sayfa .grn svg{max-height:116mm}.sayfa .kisa img{height:41mm}.sayfa p{max-width:none}.sayfa .orta td{font-size:14.5px;padding-block:5px}.sayfa .aks td{font-size:13px;padding-block:4px}.sayfa .kucuk td{font-size:12px;padding-block:2.5px;line-height:1.3}
 .sekiller{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}main .band:not(.kor) .sekiller button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .kolk{border:1px solid var(--cizgi);border-radius:4px;padding:6px 16px 14px;margin:0 0 14px}.kolk legend{font:600 20px "Barlow Semi Condensed",sans-serif;padding:0 6px;margin-left:-6px}.aci{max-width:270px;margin:0 0 14px 17px}
 .knt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px;margin-bottom:12px}#kollar details{margin-top:12px}button:disabled{opacity:.45;cursor:default}
@@ -120,7 +120,9 @@ textarea{font:400 16px/1.4 Barlow,sans-serif;width:100%;min-height:84px;padding:
 <form id="form" autocomplete="off">
 <h2>Balkonun şekli ve ölçüleri</h2>
 <div class="sekiller" id="sekil" role="group" aria-label="Balkon şekli"></div>
-<p class="notc" style="margin:0 0 14px">Kollar içeriden bakışta soldan sağa sayılır. Hazır şekil seçince kol ölçüleri o şeklin ilk değerlerine döner.</p>
+<p class="notc" style="margin:0 0 14px">Kollar içeriden bakışta soldan sağa sayılır. Hazır şekil seçince kol ölçüleri o şeklin ilk değerlerine döner; “Geri al” eskisini getirir.</p>
+<div class="alanlar" style="margin-bottom:18px"><label class="a" for="cephe">Cephe (kol) sayısı<input id="cephe" type="number" inputmode="numeric" min="1" max="24" step="1"></label><label class="a" for="takim">Aynı balkondan kaç adet<input id="takim" type="number" inputmode="numeric" min="1" max="999" step="1"></label></div>
+<p class="notc" style="margin:-8px 0 16px">Cephe sayısını değiştirince köşe açıları eşit paylaşılır. Adet girince cam, profil ve fiyat hepsi için toplanır.</p>
 <div id="kollar"></div>
 <div class="dug" style="margin-top:0"><button type="button" id="kol-ekle">Kol ekle</button></div>
 <div class="alanlar" id="ana" style="margin-top:18px"></div>
@@ -138,7 +140,7 @@ textarea{font:400 16px/1.4 Barlow,sans-serif;width:100%;min-height:84px;padding:
 <details><summary>Profil payları, kesim ve stok (mm)</summary>
 <p style="margin-bottom:14px">Kendi tedarikçinizin paylarını yazınca bütün boylar ve çizimler yenilenir. Yazdığınız payları yeni bir seri adıyla saklayabilirsiniz.</p>
 <div class="alanlar" id="pay"></div><div class="sira" style="margin-top:18px"><label class="a" for="seri-ad">Yeni seri adı<input id="seri-ad" maxlength="60"></label><button type="button" id="seri-kaydet">Seriyi kaydet</button></div><p id="seri-durum" class="notc" role="status"></p></details>
-<div class="dug"><button type="button" id="sifirla">İlk ölçülere dön</button></div>
+<div class="dug"><button type="button" id="geri" disabled>Geri al</button><button type="button" id="sifirla">İlk ölçülere dön</button></div>
 </form></div></section>
 
 <section class="band kor"><div class="ic"><h2>Teknik çizimler</h2><p style="margin-top:8px">Ölçüler milimetre. Kollar içeriden bakışta soldan sağa A, B, C diye adlanır.</p>
@@ -163,6 +165,7 @@ textarea{font:400 16px/1.4 Barlow,sans-serif;width:100%;min-height:84px;padding:
 </div></section>
 
 <section class="band onizle" id="cikti-al"><div class="ic"><h2>Müşteri çıktısı</h2><p style="margin-top:8px" id="cikti-not"></p>
+<p id="bayat" class="bayat" role="status" hidden>Son girilen ölçü hesaplanamıyor. Aşağıdaki çıktı önceki ölçülere aittir; düzeltmeden yazdırılamaz.</p>
 <div class="dug sayfasec" role="group" aria-label="Çıktıya girecek sayfalar"></div>
 <div class="dug"><button type="button" id="yazdir" class="asil">Yazdır veya PDF kaydet</button><span id="durum2" role="status" style="align-self:center"></span></div>
 <div class="scroll kagitlar" tabindex="0" aria-label="Çıktı ön izlemesi"><div id="cikti"></div></div>
@@ -223,7 +226,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 /* Ölçü hesabı, mm. Balkon soldan sağa sıralı kollardan oluşur (içeriden bakışta); düz = 1 kol, L = 2, U = 3.
    Kol içindeki x, kolun dış yüzünde sol uçtan başlar; z dış yüzden içeri doğrudur. */
 (function (kok) {
-  const CAM_KG = 2.5, HARF = 'ABCDEFGH', cot = d => 1 / Math.tan(d * Math.PI / 180), yuv = v => Math.round(v * 10) / 10;
+  const CAM_KG = 2.5, HARF = 'ABCDEFGHJKLMNPRSTUVYZWXQ', cot = d => 1 / Math.tan(d * Math.PI / 180), yuv = v => Math.round(v * 10) / 10;
   const DELIK = { menfez: { ad: 'Menfez', cap: 150 }, kombi: { ad: 'Kombi bacası', cap: 110 } };
   const YON = { sol: 'Sola toplanır', sag: 'Sağa toplanır', iki: 'İki yana toplanır', sabit: 'Açılmaz, sabit' };
   const kol = (L, n, yon) => ({ L, n, yon, solN: Math.ceil(n / 2), en: [], sabit: [] });
@@ -281,7 +284,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   function hesapla(S) {
-    const p = S.p, uyari = [], kombi = new Set(S.delikler.filter(d => d.tur === 'kombi').map(d => d.kanat));
+    const p = S.p, takim = S.takim || 1, uyari = [], kombi = new Set(S.delikler.filter(d => d.tur === 'kombi').map(d => d.kanat));
     const kollar = S.kollar.map((k, i) => kolHesap(k, i, S, kombi, uyari));
     const yanBoy = S.h - p.tavanPayi - p.altKasa - p.ustKasa, kanatH = yanBoy - 2 * p.kasaBosluk, camH = Math.floor(kanatH - 2 * p.bazaH + 2 * p.camGir + p.camBoyEk);
     const kotu = kollar.findIndex(k => !k); if (kotu >= 0) return { hata: `${HARF[kotu]} kolunda camlar 10 cm’den dar kalıyor. Kanat sayısını azaltın ya da ölçüyü büyütün.` };
@@ -303,7 +306,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (S.h > p.maxH) uyari.push(`Sistem yüksekliği ${S.h} mm; bu seride sınır ${p.maxH} mm.`);
 
     /* Profil kesimleri */
-    const topla = l => { const m = new Map(); l.forEach(([boy, kesim, adet = 1]) => { if (!adet) return; boy = yuv(boy); const a = boy + '|' + kesim, q = m.get(a); if (q) q.adet += adet; else m.set(a, { boy, kesim, adet }); }); return [...m.values()].sort((a, b) => b.boy - a.boy); };
+    const topla = l => { const m = new Map(); l.forEach(([boy, kesim, adet = 1]) => { if (!adet) return; boy = yuv(boy); adet *= takim; const a = boy + '|' + kesim, q = m.get(a); if (q) q.adet += adet; else m.set(a, { boy, kesim, adet }); }); return [...m.values()].sort((a, b) => b.boy - a.boy); };
     const P = (ad, kod, kgm, l, stok) => { const parcalar = topla(l); return { ad, kod, parcalar, stok: stokBoy(parcalar, p.testere, stok), kg: parcalar.reduce((t, q) => t + q.boy * q.adet, 0) / 1000 * kgm }; };
     const uc = u => u.tip === 'duvar' ? 'düz' : String(yuv((180 - u.aci) / 2)).replace('.', ',') + '° gönye';
     const kasa = kollar.map(k => [k.ray + p.kasaEk, uc(k.sol) === uc(k.sag) ? `İki uç ${uc(k.sol)}` : `Sol uç ${uc(k.sol)}, sağ uç ${uc(k.sag)}`]), baza = hep.map(q => [q.cam + p.bazaEk, 'İki uç düz']);
@@ -318,7 +321,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
     /* Aksesuar */
     const adet = hep.length, oynar = hep.filter(q => q.yigin).length, mt = mm => Math.ceil(mm / 100) / 10, camTop = hep.reduce((t, q) => t + q.cam, 0), rayTop = kollar.reduce((t, k) => t + k.ray, 0), Ltop = kollar.reduce((t, k) => t + k.L, 0);
-    const vida = kollar.reduce((t, k) => t + Math.ceil(k.ray / p.vidaAra) + 1, 0), ilkler = yigin.map(y => y.ilk.kod).join(', '), A = [], e = (ad, m, b, n) => { if (m > 0) A.push({ ad, miktar: m, birim: b, not: n }); };
+    const vida = kollar.reduce((t, k) => t + Math.ceil(k.ray / p.vidaAra) + 1, 0), ilkler = yigin.map(y => y.ilk.kod).join(', '), A = [], e = (ad, m, b, n) => { if (m > 0) A.push({ ad, miktar: yuv(m * takim), birim: b, not: n }); };
     if (p.cita) {
       const sur = oynar - yigin.length;
       e('Kılavuz teker KPO-CMD-1', 2 * sur, 'adet', 'Kayan kanat başına alt ve üst 1'); e('Düz teker KPO-CMK-2', 2 * sur, 'adet', 'Kayan kanat başına alt ve üst 1');
@@ -329,7 +332,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       e('Dereceli gönye KPO-DGM-15', 2 * acilar.length, 'adet', 'Alt ve üst kasa köşesi'); e('Yan kasa aparatı KPO-YKA-6', 4, 'adet', 'Yan kasa alt ve üst uçları');
       e('Ara çıta contası KPO-AÇC-20', mt(2 * adet * camH), 'm', 'Kanat yanları'); e('Baza contası KPO-BC-21', mt(4 * camTop), 'm', 'Alt ve üst baza, iki sıra'); e('Cam contası KPO-CC-22', mt(4 * camTop + 4 * adet * camH), 'm', 'Camın dört kenarı, iki yüz');
     } else {
-      e('Köşe birleşim takozu', 2 * acilar.length, 'adet', 'Alt ve üst kasa köşesi'); e('Şeffaf köşe fitili', acilar.length, 'adet', `${camH} mm boy; ${acilar.map(a => a + '°').join(', ')}`);
+      e('Köşe birleşim takozu', 2 * acilar.length, 'adet', 'Alt ve üst kasa köşesi'); e('Şeffaf köşe fitili', acilar.length, 'adet', `${camH} mm boy; ${[...new Set(acilar)].map(a => String(a).replace('.', ',') + '°').join(', ')}`);
       e('Şeffaf kanat arası fitil', adet - N, 'adet', `${camH} mm boy, komşu camların arası`); e('Yan kasa kapama fitili', 2, 'adet', `${camH} mm boy, duvar dibi`);
       e('Baza cam sıkma fitili', mt(4 * camTop), 'm', 'Alt ve üst baza, camın iki yüzü'); e('Kasa kıl fitili', mt(4 * rayTop), 'm', 'Alt ve üst kasa, iki sıra');
       e('Alt teker ayağı', p.teker * adet, 'adet', `Kanat başına ${p.teker}, çift rulmanlı`); e('Üst teker ayağı', p.teker * adet, 'adet', `Kanat başına ${p.teker}, çift rulmanlı`);
@@ -340,17 +343,39 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
     const yiginEn = Math.max(0, ...yigin.map(({ k, y }) => k[y].yigPay + 2 + k.kanatlar.filter(q => q.yigin === y).length * (p.bazaG + 2)));
     const donus = acilar.reduce((t, a) => t + 180 - a, 0); if (donus > 181) uyari.push('Kolların toplam dönüşü 180°’yi geçiyor; bina ve zemin çizilmez.');
-    return { S, p, h: S.h, kollar, yanBoy, kanatH, camH, camlar, adet, oynar, delikler, profiller, aksesuar: A, uyari, donus, acilar, camM2: camlar.reduce((t, c) => t + c.m2, 0), kg: camlar.reduce((t, c) => t + c.kg, 0), agir, profilKg: profiller.reduce((t, q) => t + q.kg, 0),
-      sistemM2: Ltop * S.h / 1e6, toplanma: yiginEn, uzanma: oynar ? Math.max(...hep.filter(q => q.yigin).map(q => q.cam)) + p.kasaG / 2 : 0 };
+    return { S, p, takim, h: S.h, kollar, yanBoy, kanatH, camH, camlar, adet, oynar, delikler, profiller, aksesuar: A, uyari, donus, acilar, camM2: takim * camlar.reduce((t, c) => t + c.m2, 0), kg: takim * camlar.reduce((t, c) => t + c.kg, 0), agir, profilKg: profiller.reduce((t, q) => t + q.kg, 0),
+      sistemM2: takim * Ltop * S.h / 1e6, toplanma: yiginEn, uzanma: oynar ? Math.max(...hep.filter(q => q.yigin).map(q => q.cam)) + p.kasaG / 2 : 0 };
   }
 
-  function stokBoy(parcalar, testere, stok) {                 // en uzundan başlayarak stok boylara yerleştir; stoktan uzun parça eklenir
-    const boylar = []; let ek = 0;
-    parcalar.flatMap(q => Array(q.adet).fill(q.boy)).sort((x, y) => y - x).forEach(b => {
-      while (b > stok) { ek++; b -= stok; }
-      const i = boylar.findIndex(k => k >= b + testere || k === b); if (i < 0) boylar.push(stok - b - testere); else boylar[i] -= b + testere;
+  /* Cephe (kol) sayısını değiştir: uçtaki kollar kalır, aradakiler çoğalır; toplam dönüş köşelere eşit bölünür */
+  function cephe(kollar, acilar, N) {
+    const k = kollar.map(q => ({ ...q, en: [...q.en], sabit: [...q.sabit] })), kop = q => ({ ...q, en: [...q.en], sabit: [...q.sabit] });
+    while (k.length > N) k.splice(k.length > 2 ? Math.floor(k.length / 2) : k.length - 1, 1);
+    while (k.length < N) { if (k.length < 2) k.push(kol(1000, 2, 'sag')); else k.splice(Math.floor(k.length / 2), 0, k.length === 2 ? kol(1000, 2, 'sag') : kop(k[Math.floor(k.length / 2)])); }
+    const donus = Math.min(180, acilar.reduce((t, a) => t + 180 - a, 0) || 90);
+    return { kollar: k, acilar: Array(Math.max(0, N - 1)).fill(N > 1 ? Math.max(60, yuv(180 - donus / (N - 1))) : 0) };
+  }
+
+  /* En uzundan başlayarak stok boylara yerleştir; stoktan uzun parça eklenir. Aynı boylar topluca yerleşir, adet büyüse de hızlı kalır. */
+  function stokBoy(parcalar, testere, stok) {
+    let boylar = [], ek = 0; const ihtiyac = new Map();
+    parcalar.forEach(q => { const k = Math.max(0, Math.ceil(q.boy / stok) - 1), b = yuv(q.boy - k * stok); ek += k * q.adet; ihtiyac.set(b, (ihtiyac.get(b) || 0) + q.adet); });
+    [...ihtiyac].sort((a, b) => b[0] - a[0]).forEach(([b, m]) => {
+      const yeni = [], koy = (kalan, adet) => {
+        const c = Math.floor((kalan + testere) / (b + testere) + 1e-9); if (!c || !m) { yeni.push([kalan, adet]); return; }
+        const dolu = Math.min(adet, Math.floor(m / c)); if (dolu) { yeni.push([kalan - c * (b + testere), dolu]); m -= dolu * c; }
+        if (adet > dolu) { const s = m; m = 0; if (s) yeni.push([kalan - s * (b + testere), 1]); if (adet - dolu - !!s) yeni.push([kalan, adet - dolu - !!s]); }
+      };
+      boylar.forEach(([k, a]) => koy(k, a)); if (m) { const c = Math.floor((stok + testere) / (b + testere) + 1e-9); koy(stok, Math.ceil(m / c)); }
+      boylar = yeni;
     });
-    return boylar.length + ek;
+    return boylar.reduce((t, q) => t + q[1], 0) + ek;
+  }
+
+  /* Birinci kolun yönü: ortadaki kol ya da orta köşe tam karşıya baksın */
+  function planYon(acilar) {
+    const N = acilar.length + 1, m = Math.floor(N / 2); let f = 0; for (let i = 0; i < m; i++) f -= (180 - acilar[i]) * (N > 2 && N % 2 === 0 && i === m - 1 ? .5 : 1);
+    return f * Math.PI / 180;
   }
 
   /* Plan geometrisi: x sağa, z içeri. ilk: birinci kolun yön açısı (radyan) */
@@ -381,7 +406,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (tip) return { dis: [[0, 0], [o - 7, 0], [o - 7, 11], [o + 7, 11], [o + 7, 0], [g, 0], [g, h], [g - 3.5, h], [g - 3.5, t], [3.5, t], [3.5, h], [0, h]], bos: [dik(1.5, 1.5, o - 8.5, t - 1.5), dik(o + 8.5, 1.5, g - 1.5, t - 1.5)] };
     return { dis: [[0, 0], [g, 0], [g, h], [g - 4, h], [g - 4, t], [4, t], [4, h], [0, h]], bos: [dik(2.5, 2.5, g - 2.5, t - 2.5)] };
   }
-  const api = { DELIK, YON, SEKIL, HARF, kol, hesapla, geometri, koseUcu, kasaKesit, bazaKesit };
+  const api = { DELIK, YON, SEKIL, HARF, kol, cephe, hesapla, geometri, planYon, koseUcu, stokBoy, kasaKesit, bazaKesit };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else kok.Hesap = api;
 })(typeof self !== 'undefined' ? self : this);
 
@@ -419,10 +444,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const D = (a, b, c, d, s) => `<path class="${s}" d="${yol([N(a, c), N(b, c), N(b, d), N(a, d)])}"/>`, c = p.cam / 2, t = (p.cam - p.bosluk) / 2;
     return p.bosluk ? D(x0, x1, o - c, o - c + t, sinif) + D(x0, x1, o + c - t, o + c, sinif) + D(x0, x0 + 9, o - c + t, o + c - t, 'ara') + D(x1 - 9, x1, o - c + t, o + c - t, 'ara') : D(x0, x1, o - c, o + c, sinif);
   }
-  const planYon = R => { const m = Math.floor(R.kollar.length / 2); let f = 0; for (let i = 0; i < m; i++) f -= (180 - R.acilar[i]) * Math.PI / 180; return f; };
 
   function plan(R) {
-    const { p } = R, g = p.kasaG, o = g / 2, G = Hesap.geometri(R, planYon(R)), duv = 170, bina = R.donus <= 181, cok = bina ? G.kutle(duv, duv, 60) : [];
+    const { p } = R, g = p.kasaG, o = g / 2, G = Hesap.geometri(R, Hesap.planYon(R.acilar)), duv = 170, bina = R.donus <= 181, cok = bina ? G.kutle(duv, duv, 60) : [];
     const hep = [...G.pt, ...cok], xs = hep.map(q => q[0]), ys = hep.map(q => q[1]), W = Math.max(...xs) - Math.min(...xs), H = Math.max(...ys) - Math.min(...ys), f = Math.max(W * .8, H, 900) / 40, d = f * 2.1;
     let s = '', ust = '';
     if (bina) s += `<path class="duvar" fill="url(#tara)" d="${yol(cok)}"/>`;
@@ -439,11 +463,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           if (!q.sira) { const a = N(sol ? q.x1 : q.x0, o), b = N(sol ? q.x0 : q.x1, o + q.cam); ust += `<path class="yay" d="M${a.map(v => v.toFixed(1))} A${q.cam} ${q.cam} 0 0 ${sol ? 1 : 0} ${b.map(v => v.toFixed(1))}"/>`; }
         }
         R.delikler.filter(d => d.kanat === q.kod).forEach(d => { const m = q.x0 + d.x, b = d.cap / 2; ust += d.tur === 'kombi' ? D(m - b, m + b, -28, 240, 'boru') : D(m - b, m + b, o - p.cam / 2 - 5, o + p.cam / 2 + 5, 'boru'); });
-        const [x, y] = N((q.x0 + q.x1) / 2, g + f * 1.5);
-        ust += `<circle class="poz" cx="${x}" cy="${y}" r="${f * .95}"/>` + yazi(x, y + f * .32, q.kod, f * .85, 'pozy', 'text-anchor="middle"') + egik(N(q.x0, 0), N(q.x1, 0), -G.d[i].n[0], -G.d[i].n[1], 10, d * .8, sayi(q.cam), f);
+        const [x, y] = N((q.x0 + q.x1) / 2, g + f * 1.5); if (q.cam > f * 2.6) ust += `<circle class="poz" cx="${x}" cy="${y}" r="${f * .95}"/>` + yazi(x, y + f * .32, q.kod, f * .85, 'pozy', 'text-anchor="middle"') + egik(N(q.x0, 0), N(q.x1, 0), -G.d[i].n[0], -G.d[i].n[1], 10, d * .8, sayi(q.cam), f);
       });
-      ust += egik(G.pt[i], G.pt[i + 1], -G.d[i].n[0], -G.d[i].n[1], 10, d * 2.05, `${k.ad} kolu ${sayi(k.L)}`, f);
-      if (i) { const a = R.acilar[i - 1], b = N(g * k.sol.c + f * 3.4, g + f * 3.4 * k.sol.c / Math.max(.4, k.sol.c)); ust += yazi(b[0], b[1], sayi(a) + '°', f, 'sol', 'text-anchor="middle"'); }
+      ust += egik(G.pt[i], G.pt[i + 1], -G.d[i].n[0], -G.d[i].n[1], 10, d * 2.05, k.L > f * 6 ? `${k.ad} kolu ${sayi(k.L)}` : k.L > f * 1.9 ? sayi(k.L) : '', f);
+      if (!k.kanatlar.some(q => q.cam > f * 2.6)) { const [x, y] = N(k.L / 2, g + f * 1.5); ust += yazi(x, y + f * .3, k.ad, f, '', 'text-anchor="middle"'); }
+      if (i && (i === 1 || R.acilar[i - 1] !== R.acilar[i - 2]) && k.L > f * 6) { const a = R.acilar[i - 1], b = N(g * k.sol.c + f * 3.4, g + f * 3.4 * k.sol.c / Math.max(.4, k.sol.c)); ust += yazi(b[0], b[1], sayi(a) + '°', f, 'sol', 'text-anchor="middle"'); }
     });
     const c = G.ic.reduce((t, q) => [t[0] + q[0] / G.ic.length, t[1] + q[1] / G.ic.length], [0, 0]);
     ust += yazi(c[0], c[1] + (R.kollar.length === 1 ? f * 3 : f), 'Balkon içi', f * 1.15, '', 'text-anchor="middle"');
@@ -476,10 +500,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   const g2 = p => p.kasaG / 2;
-  function gorunus(R) {
-    const { p } = R, H = R.h, ar = 210, top = R.kollar.reduce((t, k) => t + k.L, 0) + ar * (R.kollar.length - 1), f = Math.min(Math.max(top, 2000) / 64, Math.min(...R.camlar.map(c => c.g)) / 4.6), d = f * 2;
+  /* aralik: [ilk kol, son kol]; uzun işler çıktıda satırlara bölünür */
+  function gorunus(R, aralik) {
+    const { p } = R, [i0, i1] = aralik || [0, R.kollar.length - 1], KL = R.kollar.slice(i0, i1 + 1), H = R.h, ar = 210, top = KL.reduce((t, k) => t + k.L, 0) + ar * (KL.length - 1), f = Math.min(Math.max(top, 2000) / 64, Math.min(...KL.flatMap(k => k.kanatlar.map(q => q.cam))) / 4.6), d = f * 2;
     const y0 = p.altKasa, y1 = y0 + R.yanBoy, b0 = y0 + p.kasaBosluk, b1 = b0 + R.kanatH, c0 = b0 + p.bazaH - p.camGir; let s = '', bas = 0;
-    R.kollar.forEach((k, i) => {
+    KL.forEach((k, i) => {
       const x0 = bas, K = (u, w, a, b, c) => kare(+(x0 + u).toFixed(2), +(H - b).toFixed(2), +(w - u).toFixed(2), +(b - a).toFixed(2), c);
       s += K(k.r0, k.r1, 0, y0, 'dolu') + K(k.r0, k.r1, y1, y1 + p.ustKasa, 'dolu');
       if (k.sol.tip === 'duvar') s += K(k.r0, k.r0 + p.yanG, y0, y1, 'dolu') + kare(-110, -30, 110, H + 30, 'tarali" fill="url(#tara)');
@@ -497,13 +522,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (q.yigin && !q.sira) { const a = q.yigin === 'sol' ? q.x1 - 130 : q.x0 + 40; s += K(a, a + 90, b0 + 14, b0 + 30, 'kol'); }
       });
       s += yatay(x0, x0 + k.L, H + d * 1.95, H + 8, sayi(k.L), f) + yazi(x0 + k.L / 2, -d * .55, k.ad + ' kolu', f * 1.1, '', 'text-anchor="middle"');
-      if (i) s += dusey(0, H, x0 - ar / 2 + f * .5, x0 - 8, sayi(H), f) + yazi(x0 - ar / 2, -d * .55, sayi(R.acilar[i - 1]) + '°', f, 'sol', 'text-anchor="middle"');
+      if (i) s += dusey(0, H, x0 - ar / 2 + f * .5, x0 - 8, sayi(H), f) + yazi(x0 - ar / 2, -d * .55, sayi(R.acilar[i0 + i - 1]) + '°', f, 'sol', 'text-anchor="middle"');
       bas = x0 + k.L + ar;
     });
-    const son = bas - ar; if (R.kollar.length === 1) s += dusey(0, H, -110 - d * .75, -114, sayi(H), f);
+    const son = bas - ar; if (KL.length === 1) s += dusey(0, H, -110 - d * .75, -114, sayi(H), f);
     s += dusey(H - c0 - R.camH, H - c0, son + 110 + d * .75, son + 114, 'cam ' + sayi(R.camH), f);
-    const sol = R.kollar.length === 1 ? 130 + d * 1.4 : 130;
-    return svg(-sol, -d * 1.6, sol + son + 130 + d * .9, H + d * 4, 'İçten görünüş, kollar yan yana açılmış', s, Math.min(1500, 700 + R.adet * 40));
+    const sol = KL.length === 1 ? 130 + d * 1.4 : 130;
+    return svg(-sol, -d * 1.6, sol + son + 130 + d * .9, H + d * 4, 'İçten görünüş, kollar yan yana açılmış', s, Math.max(700, Math.min(6000, 380 + KL.reduce((t, k) => t + k.n, 0) * 62)));
   }
 
   const kesit = (k, x, y, ters) => {                          // y: profilin alt kotu (SVG, aşağı pozitif)
@@ -815,9 +840,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (sigar) {
         const c = G.kutle(W, 2400, 60); altKutle.push(cokgen(c, alt, T, mt.siva)); ust.push(cokgen(c, T, tepe, mt.siva)); kapak.push(cokgen(c, T, T + .002, mt.kesik, false));
         // İçten bakışta kamera yapının içindedir: kütle kalkar, açıklığın iki yanında yalnız cephe duvarı görünür
+        const ek = Math.max(0, Y.cap - 4), yb = 6000 + ek * 1000; // geniş balkonda kamera uzaklaşır, duvar da büyür
         const son = N - 1, e = (a, v, t) => [a[0] + v[0] * t, a[1] + v[1] * t];
-        if (N < 3) for (const [q, d, s] of [[G.pt[0], G.d[0], -1], [G.pt[N], G.d[son], 1]]) icDuvar.push(cokgen([e(q, d.n, 120), e(q, d.n, 140), e(e(q, d.n, 140), d.v, s * 6000), e(e(q, d.n, 120), d.v, s * 6000)], alt, tepe, mt.siva, false));
-        else { const [a, b] = c; const u = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / u, (b[1] - a[1]) / u], m = [-t[1], t[0]]; for (const [q, s] of [[G.pt[0], -1], [G.pt[N], 1]]) icDuvar.push(cokgen([q, e(q, m, 20), e(e(q, m, 20), t, s * 6000), e(q, t, s * 6000)], alt, tepe, mt.siva, false)); }
+        if (N < 3) for (const [q, d, s] of [[G.pt[0], G.d[0], -1], [G.pt[N], G.d[son], 1]]) icDuvar.push(cokgen([e(q, d.n, 120), e(q, d.n, 140), e(e(q, d.n, 140), d.v, s * yb), e(e(q, d.n, 120), d.v, s * yb)], alt - ek, tepe + ek, mt.siva, false));
+        else { const [a, b] = c; const u = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / u, (b[1] - a[1]) / u], m = [-t[1], t[0]]; for (const [q, s] of [[G.pt[0], -1], [G.pt[N], 1]]) icDuvar.push(cokgen([q, e(q, m, 20), e(e(q, m, 20), t, s * yb), e(q, t, s * yb)], alt - ek, tepe + ek, mt.siva, false)); }
+        if (N !== 2 && ek) { const [q, r] = [G.pt[0], G.pt[N]], l = [q, r, e(r, G.d[Math.floor(N / 2)].n, 20), e(q, G.d[Math.floor(N / 2)].n, 20)]; icDuvar.push(cokgen(l, tepe, tepe + ek, mt.siva, false), cokgen(l, alt - ek, -.2, mt.siva, false)); }
         // Balkon kapısı: düzde arkada, L'de sağ duvarda, çok kolluda cephede
         const [q, r] = N === 1 ? [G.arka[0], G.arka[1]] : [G.pt[N], N === 2 ? G.arka[0] : G.pt[0]], L = Math.hypot(r[0] - q[0], r[1] - q[1]) * M, v = [(r[0] - q[0]) * M / L, (r[1] - q[1]) * M / L];
         kapi = yer(q, { f: Math.atan2(v[1], v[0]) }); kok.add(kapi); const en = Math.min(.86, L - .4), x0 = N === 2 ? L - en - .1 : (L - en) / 2, x1 = x0 + en, ky = Math.min(2.12, T - .12);
@@ -885,7 +912,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
     function kur(r) {
       R = r; P = r.S.parapet * M; H = r.h * M; kanatlar = []; ust = []; altKutle = []; kapak = []; icDuvar = []; ustKasalar = []; kapi = new THREE.Group();
-      const m = Math.floor(R.kollar.length / 2); let f = 0; for (let i = 0; i < m; i++) f -= (180 - R.acilar[i]) * DR; G = Hesap.geometri(R, f);
+      G = Hesap.geometri(R, Hesap.planYon(R.acilar));
       // Dışa bakış yönü, merkez ve yayılım: bütün kameralar bunlardan çıkar
       const w = G.d.reduce((t, d, i) => [t[0] - d.n[0] * R.kollar[i].L, t[1] - d.n[1] * R.kollar[i].L], [0, 0]), xs = G.pt.map(q => q[0]), zs = G.pt.map(q => q[1]), or = l => (Math.min(...l) + Math.max(...l)) / 2 * M;
       Y = { yon: Math.atan2(w[1], w[0]) / DR, x: or(xs), z: or(zs), cap: Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) * M }; if (Y.yon < 0) Y.yon += 360;
@@ -902,7 +929,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       dis: () => { const a = Y.yon + (R.kollar.length === 1 ? -20 : R.kollar.length === 2 ? 7 : -14); return { x: Y.x + .15 * Math.cos(Y.yon * DR + Math.PI), y: P + H * .4 + patlat * .16, z: Y.z + .15 * Math.sin(Y.yon * DR + Math.PI), r: Math.max(Y.cap * (R.kollar.length === 2 ? 1.45 : 1.25) + 1.2, H * 1.7 + 1) + patlat * .7, az: a, el: 8, fov: 36, s: [Y.yon - 48, Y.yon + 48, -12, 32, 2, 8], dar: 1.25 }; },
       ic: () => { // hedef en dıştaki nokta; bütün uçlar görüş açısına girene kadar geri çekil
         const a = Y.yon * DR + Math.PI, u = [Math.cos(a), Math.sin(a)], l = G.pt.map(q => [q[0] * M * u[0] + q[1] * M * u[1], q[1] * M * u[0] - q[0] * M * u[1]]), d0 = Math.min(...l.map(q => q[0])), y0 = (Math.min(...l.map(q => q[1])) + Math.max(...l.map(q => q[1]))) / 2;
-        const r = Math.max(...l.map(q => q[0] - d0 + Math.max(H * 1.25, Math.abs(q[1] - y0) * 1.3 + .15))); return { x: d0 * u[0] - y0 * u[1], y: P + H * .47, z: d0 * u[1] + y0 * u[0], r, az: Y.yon + 180, el: 4, fov: 50, s: [Y.yon + 159, Y.yon + 201, -8, 20, .8, 4], dar: 1.05 };
+        const r = Math.max(...l.map(q => q[0] - d0 + Math.max(H * 1.25, Math.abs(q[1] - y0) * 1.3 + .15))); return { x: d0 * u[0] - y0 * u[1], y: P + H * .47, z: d0 * u[1] + y0 * u[0], r, az: Y.yon + 180, el: Math.min(4, Math.asin(Math.min(1, H * .3 / r)) / DR), fov: 50, s: [Y.yon + 159, Y.yon + 201, -8, 20, .8, 4], dar: 1.05 };
       },
       kose: () => { const i = Math.floor(R.kollar.length / 2), w = R.acilar[i - 1] / 2, q = dunya(i, 60, 0, 60), a = G.d[i].f / DR + w; return { x: q.x, y: P + .1, z: q.z, r: .62, az: a + 2, el: 27, fov: 40, s: [a - 27, a + 27, 4, 70, .3, 1.6], dar: .8 }; },
       ray: () => { const i = R.kollar.length - 1, q = dunya(i, R.kollar[i].L - 100, 0, 40), a = G.d[i].f / DR + 90; return { x: q.x, y: P + .08, z: q.z, r: .66, az: a + 15, el: 24, fov: 40, s: [a - 30, a + 60, 4, 70, .3, 1.6], dar: .8 }; },
@@ -953,9 +980,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const yakin = k.r < 1.7; olcuG.dis.visible = olcuVar && disari && !yakin; olcuG.ic.visible = olcuVar && !disari && !yakin && acik < .02 && patlat < .01;
       cizer.render(s, kam);
       const W = kap.clientWidth, Y = kap.clientHeight;
+      const dolu = [];                                         // üst üste binecek etiketi gizle
       for (const q of etiketler) {
         v.copy(q.n).project(kam); const g = q.g.visible && v.z < 1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
-        q.h.hidden = !g; if (g) q.h.style.transform = `translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * Y).toFixed(1)}px) translate(-50%,-50%)`;
+        const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * Y, en = q.h.textContent.length * 7.4 + 16, bin = g && dolu.some(d => Math.abs(d[0] - x) < (d[2] + en) / 2 && Math.abs(d[1] - y) < 26);
+        q.h.hidden = !g || bin; if (!q.h.hidden) { dolu.push([x, y, en]); q.h.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; }
       }
     }
     function iste() { if (!bekle) { bekle = true; requestAnimationFrame(ciz); } }
@@ -994,16 +1023,22 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   const renk = b => b.renk === 'Özel renk' ? { ad: b.renkAd.trim() || 'Özel renk', kod: /^#[0-9a-f]{6}$/i.test(b.renkKod) ? b.renkKod : '#495258' } : { ad: b.renk, kod: RENK[b.renk][0] };
   const camAdi = (p, b) => { const t = (p.cam - p.bosluk) / 2, c = b.camTip.toLocaleLowerCase('tr'); return p.bosluk ? `${n(p.cam)} mm ${c} ısıcam (${n(t)}+${n(p.bosluk)}+${n(t)})` : `${n(p.cam)} mm ${c} cam`; };
-  const sekil = R => { const a = R.acilar, dik = a.every(q => q === 90); return ['Düz', dik ? 'L' : 'Açılı köşeli', dik ? 'U' : 'Cumba'][a.length] || `${a.length + 1} kollu`; };
-  const olcu = R => [...R.kollar.map(k => k.L), R.h].map(v => n(v / 10)).join(' × ') + ' cm';
+  const sekil = R => { const a = R.acilar, dik = a.every(q => q === 90); return ['Düz', dik ? 'L' : 'Açılı köşeli', dik ? 'U' : 'Cumba'][a.length] || `${a.length + 1} cepheli ${dik ? '' : 'cumba '}`.trim(); };
+  /* Art arda aynı boylar: 100, 5 adet 200, 100 */
+  const boylar = R => { const l = []; R.kollar.forEach(k => { const s = l.at(-1); if (s && s[0] === k.L) s[1]++; else l.push([k.L, 1]); }); return l.map(([v, a]) => (a > 1 ? a + ' adet ' : '') + n(v / 10)).join(', '); };
+  const olcu = R => R.kollar.length > 4 ? `${boylar(R)} cm; yükseklik ${n(R.h / 10)} cm` : [...R.kollar.map(k => k.L), R.h].map(v => n(v / 10)).join(' × ') + ' cm';
+  /* B1, B2, B3 yerine B1–B3 */
+  const kodlar = l => { const o = []; l.forEach(k => { const h = k[0], no = +k.slice(1), s = o.at(-1); if (s && s[0] === h && s[2] === no - 1) s[2] = no; else o.push([h, no, no]); }); return o.map(([h, a, b]) => b - a > 1 ? `${h}${a}–${h}${b}` : b > a ? `${h}${a}, ${h}${b}` : h + a).join(', '); };
   const sayiOku = t => { t = t.replace(/tl|₺|\s/gi, ''); if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, ''); return /^\d+(\.\d+)?$/.test(t) ? +t : NaN; };
   /* Ek kalemler: her satır "açıklama = tutar" */
   const ekKalem = b => (b.ekler || '').split('\n').map(l => { const i = l.lastIndexOf('='); return i < 1 ? null : [l.slice(0, i).trim(), sayiOku(l.slice(i + 1))]; }).filter(q => q && q[0] && q[1] > 0);
 
+  const satirla = R => { const l = []; let t = 1e9; R.kollar.forEach((k, i) => { if (t + k.L > 6500) { l.push([i, i]); t = k.L; } else { l.at(-1)[1] = i; t += k.L; } }); return l; };
+
   function fiyat(R, b) {
     const m = parseFloat(b.m2), ek = ekKalem(b); if (!(m > 0) && !ek.length) return null;
-    const satir = m > 0 ? [[`Cam balkon, ${nk(R.sistemM2, 2)} m² × ${nk(m, 2)} TL`, R.sistemM2 * m]] : [], d = parseFloat(b.delikF);
-    if (d > 0 && R.delikler.length) satir.push([`Cam deliği, ${R.delikler.length} × ${nk(d, 2)} TL`, R.delikler.length * d]);
+    const satir = m > 0 ? [[`Cam balkon, ${R.takim > 1 ? R.takim + ' adet, toplam ' : ''}${nk(R.sistemM2, 2)} m² × ${nk(m, 2)} TL`, R.sistemM2 * m]] : [], d = parseFloat(b.delikF);
+    if (d > 0 && R.delikler.length) satir.push([`Cam deliği, ${R.delikler.length * R.takim} × ${nk(d, 2)} TL`, R.delikler.length * R.takim * d]);
     satir.push(...ek.map(q => [kac(q[0]), q[1]]));
     const kurus = v => Math.round(v * 100) / 100; satir.forEach(q => q[1] = kurus(q[1]));
     let t = satir.reduce((s, q) => s + q[1], 0); const i = parseFloat(b.iskonto), k = parseFloat(b.kdv);
@@ -1016,21 +1051,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const p = R.p, cm = v => n(v / 10) + ' cm', t = b.tarih ? b.tarih.split('-').reverse().join('.') : new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
     const camAd = camAdi(p, b), rk = renk(b), N = R.kollar.length, dl = l => `<dl>${l.filter(q => q[1]).map(([a, v]) => `<div><dt>${a}</dt><dd>${kac(v)}</dd></div>`).join('')}</dl>`;
     const bas = `<div class="bas"><div><b>${kac(b.firma) || 'Cam balkon'}</b>${[b.firmaTel, b.firmaAdres].filter(Boolean).map(kac).join('<br>')}</div><div>${b.no ? 'Teklif no: ' + kac(b.no) + '<br>' : ''}${kac(t)}${b.musteri ? '<br>Müşteri: ' + kac(b.musteri) : ''}</div></div>`;
-    const kunye = `<p>${[b.seri, rk.ad.toLocaleLowerCase('tr') + ' profil', camAd].filter(Boolean).map(kac).join(', ')}. ${sekil(R)} balkon, ${olcu(R)}.</p>`;
+    const kunye = `<p>${[b.seri, rk.ad.toLocaleLowerCase('tr') + ' profil', camAd].filter(Boolean).map(kac).join(', ')}. ${sekil(R)} balkon, ${olcu(R)}.${R.takim > 1 ? ` <b>${R.takim} adet balkon; miktarlar hepsinin toplamıdır.</b>` : ''}</p>`;
     const sayfa = (ic, alt) => `<section class="sayfa">${bas}${ic}${alt ? `<p class="alt">${alt}</p>` : ''}</section>`;
     const tur = d => `${d.tur === 'menfez' ? 'Menfez' : 'Kombi'} Ø ${n(d.cap)}`, f = fiyat(R, b), cik = {};
 
     cik.ozet = () => sayfa(`<h2>Cam balkon teklifi</h2>${foto ? `<div class="foto${f && (f.satir.length > 3 || b.notlar) ? ' kisa' : ''}"><img src="${foto[0]}" alt="Dıştan görünüm"><img src="${foto[1]}" alt="İçten görünüm"></div>` : ''}
       <div class="kutu"><div><h3>Müşteri</h3>${dl([['Ad', b.musteri || ' '], ['Telefon', b.musteriTel || ' '], ['Adres', b.musteriAdres || ' '], ['Teslim süresi', b.teslim]])}
-      <h3>Ölçüler</h3>${dl([['Şekil', sekil(R)], ...(N > 2 ? [['Kollar, soldan sağa', R.kollar.map(k => n(k.L / 10)).join(', ') + ' cm']] : R.kollar.map(k => [N > 1 ? k.ad + ' kolu' : 'En', cm(k.L)])), ...(N > 1 ? [['Köşe açısı', R.acilar.map(a => n(a) + '°').join(', ')]] : []), ['Yükseklik', cm(R.h)], ['Toplam alan', nk(R.sistemM2, 2) + ' m²']])}</div>
-      <div><h3>Ürün</h3>${dl([['Seri', b.seri], ['Profil rengi', rk.ad], ['Cam', camAd], ['Cam işlemi', b.islem], ['Kanat', N > 1 ? R.kollar.map(k => `${k.ad}: ${k.n}`).join(', ') : `${R.adet} adet`], ['Açılma', R.oynar === R.adet ? 'İçeri katlanır, hepsi açılır' : R.oynar ? `${R.oynar} kanat açılır, ${R.adet - R.oynar} kanat sabit` : 'Sabit, açılmaz'],  ['Cam delikleri', R.delikler.map(tur).join(', ')]])}</div></div>
+      <h3>Ölçüler</h3>${dl([['Şekil', sekil(R)], ...(R.takim > 1 ? [['Adet', R.takim + ' balkon']] : []), ...(N > 2 ? [['Kollar, soldan sağa', boylar(R) + ' cm']] : R.kollar.map(k => [N > 1 ? k.ad + ' kolu' : 'En', cm(k.L)])), ...(N > 1 ? [['Köşe açısı', new Set(R.acilar).size === 1 && N > 2 ? `${N - 1} köşe, ${n(R.acilar[0])}°` : R.acilar.map(a => n(a) + '°').join(', ')]] : []), ['Yükseklik', cm(R.h)], ['Toplam alan', nk(R.sistemM2, 2) + ' m²']])}</div>
+      <div><h3>Ürün</h3>${dl([['Seri', b.seri], ['Profil rengi', rk.ad], ['Cam', camAd], ['Cam işlemi', b.islem], ['Kanat', N > 1 && N < 5 ? R.kollar.map(k => `${k.ad}: ${k.n}`).join(', ') : `${R.adet} adet`], ['Açılma', R.oynar === R.adet ? 'İçeri katlanır, hepsi açılır' : R.oynar ? `${R.oynar} kanat açılır, ${R.adet - R.oynar} kanat sabit` : 'Sabit, açılmaz'],  ['Cam delikleri', R.delikler.map(tur).join(', ')]])}</div></div>
       ${f ? `<h3>Fiyat</h3><table class="sik"><tbody>${f.satir.map(([a, v]) => `<tr><td>${a}<td class="s">${v < 0 ? '−' : ''}${nk(Math.abs(v), 2)} TL</tr>`).join('')}</tbody><tfoot><tr class="topl"><td>Toplam<td class="s">${nk(f.toplam, 2)} TL</tr></tfoot></table>` : ''}
       ${b.notlar ? `<h3>Not</h3><p class="notlar">${kac(b.notlar)}</p>` : ''}<div class="imza"><span>Firma yetkilisi</span><span>Müşteri</span></div>`, 'Görsel temsilidir. Kesin ölçü yerinde alınır.');
 
     cik.cam = () => {
       const g = new Map();                                   // aynı ölçüdeki deliksiz camlar tek satır
       R.camlar.forEach(c => { const a = c.delikler.length ? c.kod : c.g + 'x' + c.y, q = g.get(a); if (q) { q.kod.push(c.kod); q.m2 += c.m2; } else g.set(a, { ...c, kod: [c.kod] }); });
-      return sayfa(`<h2>Cam ölçüleri</h2>${kunye}<table class="buyuk" style="margin-top:14px"><thead><tr><th>Kanat<th class="s">En (mm)<th class="s">Boy (mm)<th class="s">Adet<th class="s">m²</tr></thead><tbody>${[...g.values()].map(c => `<tr><td>${c.kod.join(', ')}<td class="s"><b>${n(c.g)}</b><td class="s"><b>${n(c.y)}</b><td class="s">${c.kod.length}<td class="s">${nk(c.m2, 2)}</tr>`).join('')}</tbody><tfoot><tr><td colspan="3">Toplam<td class="s">${R.adet}<td class="s">${nk(R.camM2, 2)}</tr></tfoot></table>
+      return sayfa(`<h2>Cam ölçüleri</h2>${kunye}<table class="buyuk" style="margin-top:14px"><thead><tr><th>Kanat<th class="s">En (mm)<th class="s">Boy (mm)<th class="s">Adet<th class="s">m²</tr></thead><tbody>${[...g.values()].map(c => `<tr><td>${kodlar(c.kod)}<td class="s"><b>${n(c.g)}</b><td class="s"><b>${n(c.y)}</b><td class="s">${c.kod.length * R.takim}<td class="s">${nk(c.m2 * R.takim, 2)}</tr>`).join('')}</tbody><tfoot><tr><td colspan="3">Toplam<td class="s">${R.adet * R.takim}<td class="s">${nk(R.camM2, 2)}</tr></tfoot></table>
       <p style="margin-top:12px">${kac([camAd, b.islem].filter(Boolean).join(', '))}. Toplam ağırlık yaklaşık ${nk(R.kg, 0)} kg.</p>
       ${R.delikler.length ? `<h3>Delikler</h3><table><thead><tr><th>Cam<th>Delik<th class="s">Sol kenardan<th class="s">Alt kenardan</tr></thead><tbody>${R.delikler.map(d => `<tr><td>${d.kanat}<td>${tur(d)} mm<td class="s">${n(d.x)} mm<td class="s">${n(d.y)} mm</tr>`).join('')}</tbody></table><p style="margin:8px 0 14px">Ölçüler delik merkezine, içeriden bakışa göredir. Delikler temperden önce açılır.</p><div class="dcl">${Cizim.delikli(R)}</div>` : ''}`, 'Kollar ve kanatlar içeriden bakışta soldan sağa sayılır: A kolu en solda, A1 onun en solundaki kanattır.');
     };
@@ -1041,7 +1076,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       <p style="margin-top:6px">Gönyeli parçada boy dış kenardır. Stok boy: kasa ve baza ${n(p.stok)} mm, yan kasa ${n(p.stokYan)} mm; testere payı ${n(p.testere)} mm. Profil ağırlığı yaklaşık ${nk(R.profilKg, 1)} kg.</p>
       <h3>Aksesuar</h3><table class="aks${R.aksesuar.length > 14 ? ' kucuk' : ''}"><tbody>${R.aksesuar.map(q => `<tr><td>${kac(q.ad)}<td style="white-space:nowrap">${n(q.miktar)} ${q.birim}<td>${kac(q.not)}</tr>`).join('')}</tbody></table>`, 'Kesimden önce boyları profil üreticisinin tablosuyla karşılaştırın.');
     };
-    cik.cizim = () => sayfa(`<h2>Teknik çizim</h2><p>Ölçüler mm.</p><h3>İçten görünüş</h3><div class="grn">${Cizim.gorunus(R)}</div><h3>Plan</h3><div class="pln">${Cizim.plan(R)}</div>`);
+    cik.cizim = () => sayfa(`<h2>Teknik çizim</h2><p>Ölçüler mm.</p><h3>İçten görünüş</h3>${satirla(R).map((a, i, l) => `<div class="grn${l.length > 1 ? ' cok' : ''}">${Cizim.gorunus(R, a)}</div>`).join('')}<h3>Plan</h3><div class="pln">${Cizim.plan(R)}</div>`);
     return SAYFA.filter(q => secili.includes(q[0])).map(q => cik[q[0]]()).join('');
   }
   window.Cikti = { KAPAK, renk, camAdi, sekil, olcu, RENK, CAM, SAYFA, yap, kac, fiyat };
@@ -1073,13 +1108,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const bAlan = ([k, ad, t]) => `<label class="a${t === 'alan' ? ' genis' : ''}" for="b-${k}">${ad}${Array.isArray(t) ? `<select id="b-${k}">${t.map(x => `<option>${x}</option>`).join('')}</select>` : t === 'alan' ? `<textarea id="b-${k}" maxlength="600"></textarea>` : `<input id="b-${k}" type="${t || 'text'}" ${t === 'number' ? `min="0" ${k === 'iskonto' || k === 'kdv' ? 'max="100"' : ''} step="any" inputmode="decimal"` : t === 'color' ? '' : 'maxlength="120"'}>`}</label>`;
   $('b-urun').innerHTML = B_URUN.map(bAlan).join(''); $('b-kisi').innerHTML = B_KISI.map(bAlan).join(''); $('b-fiyat').innerHTML = B_FIYAT.map(bAlan).join('');
 
-  const ilk = () => { const q = Hesap.SEKIL.L; return { h: 1850, parapet: 900, p: { ...TEMEL.p }, kollar: q.kollar(), acilar: [...q.acilar], delikler: [], bilgi: { ...bilgiIlk } }; };
-  let d = ilk(), sayfalar = Cikti.SAYFA.map(q => q[0]), foto = null, fotoBek, R, sahne = null;
+  const ilk = () => { const q = Hesap.SEKIL.L; return { h: 1850, parapet: 900, takim: 1, p: { ...TEMEL.p }, kollar: q.kollar(), acilar: [...q.acilar], delikler: [], bilgi: { ...bilgiIlk } }; };
+  let d = ilk(), sayfalar = Cikti.SAYFA.map(q => q[0]), foto = null, fotoBek, R, sahne = null, bozuk = false, sonKayit = null; const gecmis = [];
   const oku = k => k in d.p ? d.p[k] : d[k], koy = (k, v) => { if (k in d.p) d.p[k] = v; else d[k] = v; };
   const aralik = (v, mn, mx) => typeof v === 'number' && v >= mn && v <= mx;
 
   /* Kayıttan okunan her değer denetlenir; bozuk olan yerine ilk değer kalır */
-  const DEL = [['cap', 'Delik çapı', 20, 300], ['x', 'Sol kenardan', 10, 5000], ['y', 'Alt kenardan', 10, 5000]], KOLMAX = 6, NMAX = 14;
+  const DEL = [['cap', 'Delik çapı', 20, 300], ['x', 'Sol kenardan', 10, 5000], ['y', 'Alt kenardan', 10, 5000]], KOLMAX = Hesap.HARF.length, NMAX = 30, TMAX = 999;
   function gecerliBilgi(o) { const y = { ...bilgiIlk }; if (o && typeof o === 'object') { B.forEach(([k, , t]) => { if (typeof o[k] === 'string' && (!Array.isArray(t) || t.includes(o[k]))) y[k] = o[k].slice(0, 600); }); if (typeof o.seri === 'string') y.seri = o.seri.slice(0, 60); } return y; }
   function gecerliP(o) { const y = { ...TEMEL.p }; if (o && typeof o === 'object') { PV.forEach(([k, , mn, mx, b]) => { if (aralik(o[k], mn * b, mx * b) && (!tamsayi.has(k) || Number.isInteger(o[k]))) y[k] = o[k]; }); } return y; }
   function gecerli(o) {
@@ -1088,13 +1123,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const N = v => Number.isInteger(v) && v > 0 && v <= NMAX ? v : 3, na = N(o.na), nb = N(o.nb);
       o = { ...o, p: o, kollar: [Hesap.kol(o.a, na, 'sol'), Hesap.kol(aralik(o.b, 600, 6000) ? o.b : 1500, nb, 'sag')], acilar: [90], delikler: (Array.isArray(o.delikler) ? o.delikler : []).map(q => q && /^B\d+$/.test(q.kanat) ? { ...q, kanat: 'B' + (nb + 1 - +q.kanat.slice(1)) } : q) };
     }
-    y.p = gecerliP(o.p); ANA.forEach(([k, , mn, mx, b]) => { if (aralik(o[k], mn * b, mx * b)) y[k] = o[k]; }); y.bilgi = gecerliBilgi(o.bilgi);
+    y.p = gecerliP(o.p); ANA.forEach(([k, , mn, mx, b]) => { if (aralik(o[k], mn * b, mx * b)) y[k] = o[k]; }); y.bilgi = gecerliBilgi(o.bilgi); if (Number.isInteger(o.takim) && aralik(o.takim, 1, TMAX)) y.takim = o.takim;
     const kl = (Array.isArray(o.kollar) ? o.kollar : []).slice(0, KOLMAX).filter(k => k && aralik(k.L, 300, 12000) && Number.isInteger(k.n) && aralik(k.n, 1, NMAX) && Object.hasOwn(Hesap.YON, k.yon));
     if (kl.length) {
       y.kollar = kl.map(k => ({ L: k.L, n: k.n, yon: k.yon, solN: Number.isInteger(k.solN) && aralik(k.solN, 0, k.n) ? k.solN : Math.ceil(k.n / 2), en: Array.from({ length: k.n }, (_, i) => aralik(k.en?.[i], 100, 2000) ? k.en[i] : 0), sabit: (Array.isArray(k.sabit) ? k.sabit : []).filter(i => Number.isInteger(i) && i >= 0 && i < k.n) }));
-      y.acilar = kl.slice(1).map((_, i) => aralik(o.acilar?.[i], 60, 175) ? o.acilar[i] : 90);
+      y.acilar = kl.slice(1).map((_, i) => aralik(o.acilar?.[i], 60, 179) ? o.acilar[i] : 90);
     }
-    y.delikler = (Array.isArray(o.delikler) ? o.delikler : []).filter(q => q && Object.hasOwn(D, q.tur) && /^[A-F]\d{1,2}$/.test(q.kanat) && DEL.every(([k, , mn, mx]) => aralik(q[k], mn, mx))).slice(0, 40).map(({ tur, kanat, cap, x, y }) => ({ tur, kanat, cap, x, y }));
+    y.delikler = (Array.isArray(o.delikler) ? o.delikler : []).filter(q => q && Object.hasOwn(D, q.tur) && /^[A-Z]\d{1,2}$/.test(q.kanat) && DEL.every(([k, , mn, mx]) => aralik(q[k], mn, mx))).slice(0, 40).map(({ tur, kanat, cap, x, y }) => ({ tur, kanat, cap, x, y }));
     return y;
   }
   const S = () => ({ ...d, kod: d.bilgi });
@@ -1110,15 +1145,19 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const acik = new Set([...document.querySelectorAll('.kolk details[open]')].map(q => q.dataset.i)), N = d.kollar.length;
     $('sekil').innerHTML = Object.entries(Hesap.SEKIL).map(([k, q]) => `<button type="button" data-sekil="${k}" aria-pressed="${q.acilar.length === N - 1 && q.acilar.every((a, i) => a === d.acilar[i])}">${q.ad}</button>`).join('');
     $('kollar').innerHTML = d.kollar.map((k, i) => { const h = Hesap.HARF[i], num = (a, ad, v, mn, mx, st = 1) => `<label class="a" for="k${i}-${a}">${ad}<input id="k${i}-${a}" data-i="${i}" data-k="${a}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}" value="${v}"></label>`;
-      return `${i ? `<label class="a aci" for="k${i}-aci">${Hesap.HARF[i - 1]} ile ${h} arası köşe açısı (°)<input id="k${i}-aci" data-i="${i}" data-k="aci" type="number" inputmode="decimal" min="60" max="175" step="any" value="${d.acilar[i - 1]}"></label>` : ''}
+      return `${i ? `<label class="a aci" for="k${i}-aci">${Hesap.HARF[i - 1]} ile ${h} arası köşe açısı (°)<input id="k${i}-aci" data-i="${i}" data-k="aci" type="number" inputmode="decimal" min="60" max="179" step="any" value="${d.acilar[i - 1]}"></label>` : ''}
       <fieldset class="kolk"><legend>${N > 1 ? h + ' kolu' : 'Balkon'}</legend><div class="alanlar">${num('L', 'Boy, dıştan dışa (cm)', k.L / 10, 30, 1200, 'any')}${num('n', 'Kanat sayısı', k.n, 1, NMAX)}
       <label class="a" for="k${i}-yon">Açılma<select id="k${i}-yon" data-i="${i}" data-k="yon">${Object.entries(Hesap.YON).map(([a, b]) => `<option value="${a}"${a === k.yon ? ' selected' : ''}>${b}</option>`).join('')}</select></label>${k.yon === 'iki' ? num('solN', 'Sola toplanan kanat', k.solN, 0, k.n) : ''}</div>
       <details data-i="${i}"${acik.has(String(i)) ? ' open' : ''}><summary>Kanatları tek tek ayarla</summary><p class="notc" style="margin:0 0 10px">Boş bırakılan cam enleri kalan yeri eşit paylaşır.</p><div class="knt">${Array.from({ length: k.n }, (_, j) => `<div><label class="a" for="k${i}e${j}">${h}${j + 1} cam eni (mm)<input id="k${i}e${j}" data-i="${i}" data-j="${j}" data-k="en" type="number" inputmode="decimal" min="100" max="2000" step="any" value="${k.en[j] || ''}" placeholder="eşit"></label><label class="sec" for="k${i}s${j}"><input type="checkbox" id="k${i}s${j}" data-i="${i}" data-j="${j}" data-k="sabit"${k.sabit.includes(j) ? ' checked' : ''}>Sabit</label></div>`).join('')}</div></details>
       ${N > 1 ? `<button type="button" data-kolsil="${i}">${h} kolunu sil</button>` : ''}</fieldset>`; }).join('');
-    $('kol-ekle').disabled = N >= KOLMAX;
+    $('kol-ekle').disabled = N >= KOLMAX; for (const [a, v] of [['cephe', N], ['takim', d.takim]]) if (document.activeElement !== $(a)) { $(a).value = v; $(a).removeAttribute('aria-invalid'); }
   }
   $('sekil').onclick = e => { const q = Hesap.SEKIL[e.target.dataset.sekil]; if (!q) return; const o = kopyala(d); d.kollar = q.kollar(); d.acilar = [...q.acilar]; if (yenile(o)) { kolFormu(); delikFormu(); $('sekil').querySelector('[aria-pressed=true]')?.focus(); sahne?.git($('sahne').dataset.g || 'dis'); } };
-  $('kol-ekle').onclick = () => { d.kollar.push(Hesap.kol(1000, 2, 'sag')); d.acilar.push(90); kolFormu(); delikFormu(); yaz(); sakla(); $(`k${d.kollar.length - 1}-L`).focus(); };
+  for (const [a, mx, ad] of [['cephe', KOLMAX, 'Cephe sayısı'], ['takim', TMAX, 'Balkon adedi']]) $(a).addEventListener('input', e => {
+    const v = parseFloat(e.target.value), ok = Number.isInteger(v) && v >= 1 && v <= mx; e.target.setAttribute('aria-invalid', !ok); if (!ok) { $('uyari').textContent = `${ad} 1 ile ${mx} arasında tam sayı olmalı.`; return; }
+    if (a === 'takim') d.takim = v; else { Object.assign(d, Hesap.cephe(d.kollar, d.acilar, v)); kolFormu(); delikFormu(); } gecik();
+  });
+  $('kol-ekle').onclick = () => { const bos = 180 - d.acilar.reduce((t, a) => t + 180 - a, 0); d.kollar.push(Hesap.kol(1000, 2, 'sag')); d.acilar.push(180 - (bos >= 1 ? Math.min(90, Math.floor(bos)) : 90)); kolFormu(); delikFormu(); yaz(); sakla(); $(`k${d.kollar.length - 1}-L`).focus(); };
   $('kollar').addEventListener('click', e => { const i = +e.target.dataset.kolsil; if (e.target.dataset.kolsil === undefined) return; d.kollar.splice(i, 1); d.acilar.splice(Math.max(0, i - 1), 1); d.delikler = d.delikler.filter(q => q.kanat[0] !== Hesap.HARF[i]).map(q => ({ ...q, kanat: Hesap.HARF.indexOf(q.kanat[0]) > i ? Hesap.HARF[Hesap.HARF.indexOf(q.kanat[0]) - 1] + q.kanat.slice(1) : q.kanat })); kolFormu(); delikFormu(); yaz(); sakla(); $('kol-ekle').focus(); });
   const yenile = eski => { const r = Hesap.hesapla(S()); if (r.hata) { d = eski; $('uyari').textContent = r.hata; return false; } yaz(); sakla(); return true; };
   $('kollar').addEventListener('input', e => {
@@ -1127,7 +1166,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (k === 'yon') { q.yon = e.target.value; kolFormu(); $(e.target.id).focus(); }
     else if (k === 'sabit') q.sabit = e.target.checked ? [...q.sabit, +j] : q.sabit.filter(x => x !== +j);
     else if (k === 'en') { const bos = e.target.value === '' && e.target.validity.valid; if (hata(bos || aralik(v, 100, 2000), 'Cam eni 100 ile 2000 mm arasında olmalı; eşit bölmek için boş bırakın.')) return; q.en[j] = bos ? 0 : v; }
-    else if (k === 'aci') { if (hata(aralik(v, 60, 175), 'Köşe açısı 60 ile 175 derece arasında olmalı.')) return; d.acilar[i - 1] = v; }
+    else if (k === 'aci') { if (hata(aralik(v, 60, 179), 'Köşe açısı 60 ile 179 derece arasında olmalı.')) return; d.acilar[i - 1] = v; }
     else if (k === 'L') { if (hata(aralik(v, 30, 1200), 'Kol boyu 30 ile 1200 cm arasında olmalı.')) return; q.L = Math.round(v * 100) / 10; }
     else if (k === 'solN') { if (hata(Number.isInteger(v) && aralik(v, 0, q.n), `Sola toplanan kanat 0 ile ${q.n} arasında olmalı.`)) return; q.solN = v; }
     else { if (hata(Number.isInteger(v) && aralik(v, 1, NMAX), `Kanat sayısı 1 ile ${NMAX} arasında olmalı.`)) return; q.n = v; q.en = Array.from({ length: v }, (_, x) => q.en[x] || 0); q.sabit = q.sabit.filter(x => x < v); q.solN = Math.ceil(v / 2); kolFormu(); delikFormu(); $(e.target.id).focus(); }
@@ -1148,9 +1187,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   /* Kayıtlı işler */
   const isListe = () => { const o = isler.al(), a = Object.keys(o); $('isler').innerHTML = a.length ? a.map(k => `<li><span><b>${kac(k)}</b> ${kac(o[k]?.ozet || '')}</span><button type="button" data-ac="${kac(k)}">Aç</button><button type="button" data-issil="${kac(k)}">Sil</button></li>`).join('') : '<li>Henüz kayıtlı iş yok.</li>'; };
   const durumIs = t => { $('is-durum').textContent = t; };
-  const ac = o => { d = gecerli(o); if (Hesap.hesapla(S()).hata) d = ilk(); if (Array.isArray(o?.sayfalar)) sayfalar = Cikti.SAYFA.map(q => q[0]).filter(k => o.sayfalar.includes(k)); sayfaSec(); doldur(); yaz(); sakla(); };
+  const ac = o => { d = gecerli(o); if (Hesap.hesapla(S()).hata) { const b = d.bilgi; d = ilk(); d.bilgi = b; } if (Array.isArray(o?.sayfalar)) sayfalar = Cikti.SAYFA.map(q => q[0]).filter(k => o.sayfalar.includes(k)); sayfaSec(); doldur(); yaz(); sakla(); };
   $('is-kaydet').onclick = () => { const ad = ($('is-ad').value.trim() || d.bilgi.musteri.trim()).slice(0, 60); if (!ad) { durumIs('Önce işe bir ad yazın.'); $('is-ad').focus(); return; } const o = isler.al(); o[ad] = { ...kopyala(d), sayfalar, ozet: `${Cikti.sekil(R)}, ${Cikti.olcu(R)}` }; durumIs(isler.koy(o) ? `“${ad}” kaydedildi.` : 'Bu tarayıcı kayda izin vermiyor; iş dosyası olarak indirin.'); isListe(); };
-  $('isler').onclick = e => { const { ac: a, issil: s } = e.target.dataset, o = isler.al(); if (a !== undefined) { ac(o[a]); $('is-ad').value = a; durumIs(`“${a}” açıldı.`); } else if (s !== undefined) { delete o[s]; isler.koy(o); isListe(); durumIs(`“${s}” silindi.`); } };
+  $('isler').onclick = e => { const { ac: a, issil: s } = e.target.dataset, o = isler.al(); if (a !== undefined) { ac(o[a]); $('is-ad').value = a; durumIs(`“${a}” açıldı.`); } else if (s !== undefined) { if (!e.target.dataset.emin) { e.target.dataset.emin = 1; e.target.textContent = 'Silmek için yine basın'; return; } delete o[s]; isler.koy(o); isListe(); durumIs(`“${s}” silindi.`); } };
   $('is-indir').onclick = () => indir(`cam-balkon-${PROGRAM}-is.json`, new Blob([JSON.stringify({ program: PROGRAM, ...d, sayfalar })], { type: 'application/json' }), 'is-durum');
   $('is-dosya').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const o = JSON.parse(await f.text()); if (!o || !Array.isArray(o.kollar)) throw 0; if (o.program && o.program !== PROGRAM) { durumIs('Bu dosya diğer programa ait; orada açın.'); return; } ac(o); durumIs('İş dosyası açıldı.'); } catch { durumIs('Bu dosya bir iş dosyası değil.'); } };
 
@@ -1171,18 +1210,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   const camAd = () => Cikti.camAdi(R.p, d.bilgi), boya = () => { const b = d.bilgi; sahne.gorunum(Cikti.renk(b).kod, ...Cikti.CAM[b.camTip], Cikti.KAPAK[b.kapak]); };
   function yaz() {
-    const r = Hesap.hesapla(S()); if (r.hata) { $('uyari').textContent = r.hata; return; }
+    const r = Hesap.hesapla(S()); bozuk = !!r.hata; $('yazdir').disabled = bozuk || !sayfalar.length; $('bayat').hidden = !bozuk; if (r.hata) { $('uyari').textContent = r.hata; return; }
     R = r; const p = R.p, bilgi = d.bilgi, N = R.kollar.length, ad = `${Cikti.sekil(R)} cam balkon, ${Cikti.olcu(R)}`;
     document.querySelector('h1').textContent = ad;
-    $('alt').textContent = `${bilgi.seri}, ${Cikti.renk(bilgi).ad.toLocaleLowerCase('tr')} profil, ${camAd()}, ${R.adet} kanat`;
+    $('alt').textContent = `${bilgi.seri}, ${Cikti.renk(bilgi).ad.toLocaleLowerCase('tr')} profil, ${camAd()}, ${R.adet} kanat${R.takim > 1 ? `, ${R.takim} adet balkon` : ''}`;
     const enler = [...new Set(R.camlar.map(c => c.g))], camEn = enler.length < 3 ? enler.map(n).join(' / ') : `${n(Math.min(...enler))}–${n(Math.max(...enler))}`;
-    $('ozet').innerHTML = [['Cam ölçüsü', `${camEn} × ${n(R.camH)} mm`, `${R.adet} kanat${R.oynar < R.adet ? `, ${R.adet - R.oynar} sabit` : ''}`], ['Net cam alanı', nk(R.camM2, 2) + ' m²', `Dıştan dışa sistem alanı ${nk(R.sistemM2, 2)} m²`], ['Toplam cam ağırlığı', nk(R.kg, 0) + ' kg', `En ağır cam ${nk(R.agir, 1)} kg, profil ${nk(R.profilKg, 1)} kg`], R.oynar ? ['Toplanma yeri', '≈ ' + n(Math.round(R.toplanma / 10)) + ' cm', `Yığının kapladığı en; ${n(Math.round(R.uzanma / 10))} cm içeri uzanır`] : ['Toplanma yeri', 'Yok', 'Bütün kanatlar sabit']].map(([a, b, c]) => `<div><dt>${a}</dt><dd>${b}<small>${c}</small></dd></div>`).join('');
+    $('ozet').innerHTML = [['Cam ölçüsü', `${camEn} × ${n(R.camH)} mm`, `${R.adet} kanat${R.oynar < R.adet ? `, ${R.adet - R.oynar} sabit` : ''}`], [R.takim > 1 ? `Cam alanı, ${R.takim} balkon` : 'Net cam alanı', nk(R.camM2, 2) + ' m²', `Dıştan dışa sistem alanı ${nk(R.sistemM2, 2)} m²`], [R.takim > 1 ? `Cam ağırlığı, ${R.takim} balkon` : 'Toplam cam ağırlığı', nk(R.kg, 0) + ' kg', `En ağır cam ${nk(R.agir, 1)} kg, profil ${nk(R.profilKg, 1)} kg`], R.oynar ? ['Toplanma yeri', '≈ ' + n(Math.round(R.toplanma / 10)) + ' cm', `Yığının kapladığı en; ${n(Math.round(R.uzanma / 10))} cm içeri uzanır`] : ['Toplanma yeri', 'Yok', 'Bütün kanatlar sabit']].map(([a, b, c]) => `<div><dt>${a}</dt><dd>${b}<small>${c}</small></dd></div>`).join('');
     $('uyari').textContent = R.uyari.join(' ');
     $('c-gorunus').innerHTML = Cizim.gorunus(R); $('c-plan').innerHTML = Cizim.plan(R); $('c-delik').innerHTML = Cizim.delikli(R); $('c-delik').hidden = !R.delikler.length; $('tasma').textContent = n((p.bazaG - p.cam) / 2); $('c-kesit').innerHTML = Cizim.dusKesit(R);
     document.querySelectorAll('.kose-r').forEach(q => q.remove()); $('kesit-f').insertAdjacentHTML('afterend', Cizim.kose(R).replaceAll('class="y"', 'class="y kose-r"')); $('kose-mad').hidden = N < 2;
     const kb = document.querySelector('.gorunum [data-g=kose]'); if (kb) { kb.hidden = N < 2; if (N < 2 && kb.getAttribute('aria-pressed') === 'true') sec('dis'); }
     $('t-cam').innerHTML = R.camlar.map(c => `<tr><td>${c.kod}<td class="s"><b>${n(c.g)}</b><td class="s"><b>${n(c.y)}</b><td class="s">${nk(c.m2, 3)}<td class="s">${nk(c.kg, 1)}<td>${c.delikler.map(d => `${d.tur === 'menfez' ? 'Menfez' : 'Kombi'} Ø${n(d.cap)}`).join('<br>') || '–'}</tr>`).join('');
-    $('f-cam').innerHTML = `<tr><td colspan="3">${R.adet} cam, toplam<td class="s">${nk(R.camM2, 2)}<td class="s">${nk(R.kg, 1)}</tr>`;
+    $('f-cam').innerHTML = `<tr><td colspan="3">${R.adet * R.takim} cam, toplam${R.takim > 1 ? ` (${R.takim} balkon)` : ''}<td class="s">${nk(R.camM2, 2)}<td class="s">${nk(R.kg, 1)}</tr>`;
     const td = (l, v, c = '') => `<td data-l="${l}" class="${c}">${v}`;
     $('t-pro').innerHTML = R.profiller.flatMap(q => q.parcalar.map((b, i) => `<tr>${td('Profil', q.ad + (q.kod ? `<small>${kac(q.kod)}</small>` : ''))}${td('Boy', n(b.boy) + ' mm', 'boy')}${td('Adet', b.adet)}${td('Kesim', b.kesim)}${td('Stok boy', i ? 'üsttekiyle birlikte' : q.stok)}</tr>`)).join('');
     $('t-aks').innerHTML = R.aksesuar.map(q => `<tr>${td('Malzeme', kac(q.ad))}${td('Miktar', n(q.miktar) + ' ' + q.birim)}${td('Yer ve boy', q.not)}</tr>`).join('');
@@ -1202,12 +1241,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     clearTimeout(fotoBek); if (sahne) fotoBek = setTimeout(() => { foto = [sahne.foto('dis', 1260, 700), sahne.foto('ic', 820, 700)]; ciktiYaz(); }, 500);
   }
 
-  const sakla = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify({ ...d, sayfalar })); } catch {} };
-  let bek; const gecik = () => { clearTimeout(bek); bek = setTimeout(() => { yaz(); sakla(); }, 180); };
+  const sakla = () => {                                       // hesaplanamayan hâl kaydedilmez; her kayıt bir geri alma adımıdır
+    if (bozuk) return; const y = JSON.stringify({ ...d, sayfalar }); if (sonKayit && sonKayit !== y) { gecmis.push(sonKayit); if (gecmis.length > 60) gecmis.shift(); } sonKayit = y; $('geri').disabled = !gecmis.length;
+    try { localStorage.setItem(ANAHTAR, y); } catch {}
+  };
+  $('geri').onclick = () => { clearTimeout(bek); const y = bozuk ? sonKayit : gecmis.pop(); if (!y) return; sonKayit = null; ac(JSON.parse(y)); $('geri').focus(); };
+  let bek, hesapla = false; const gecik = (tam = true) => { hesapla ||= tam; clearTimeout(bek); bek = setTimeout(() => { const t = hesapla; hesapla = false; if (t) yaz(); else ciktiYaz(); sakla(); }, 180); }; // hızlı geçişte bekleyen hesap kaybolmaz
   $('form').addEventListener('input', e => {
     if (e.target.id.startsWith('b-')) {
       const k = e.target.id.slice(2), ok = e.target.validity.valid; e.target.setAttribute('aria-invalid', !ok); if (!ok) return;
-      d.bilgi[k] = e.target.value; if (k === 'renk') ozelRenk(); clearTimeout(bek); bek = setTimeout(() => { if (B_URUN.some(q => q[0] === k)) yaz(); else ciktiYaz(); sakla(); }, 180); return;
+      d.bilgi[k] = e.target.value; if (k === 'renk') ozelRenk(); gecik(B_URUN.some(q => q[0] === k)); return;
     }
     const t = HEP.find(q => 'g-' + q[0] === e.target.id); if (!t) return;
     const [k, ad, mn, mx, b] = t, v = parseFloat(e.target.value), ok = v >= mn && v <= mx && (!tamsayi.has(k) || Number.isInteger(v)); e.target.setAttribute('aria-invalid', !ok);
@@ -1252,8 +1295,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     } catch { $(yer).textContent = 'Dosya indirilemedi.'; }
   }
   const liste = () => [['Tür', 'Parça', 'En (mm)', 'Boy (mm)', 'Miktar', 'Birim', 'Not'],
-    ...R.camlar.map(c => ['Cam', c.kod, c.g, c.y, 1, 'adet', [camAd(), d.bilgi.islem].filter(Boolean).join(', ')]),
-    ...R.delikler.map(d => ['Delik', `${d.kanat} ${d.ad}`, '', '', 1, 'adet', `Ø ${n(d.cap)} mm; merkez içeriden bakışta sol kenardan ${n(d.x)} mm, alt kenardan ${n(d.y)} mm; temperden önce delinir`]),
+    ...R.camlar.map(c => ['Cam', c.kod, c.g, c.y, R.takim, 'adet', [camAd(), d.bilgi.islem].filter(Boolean).join(', ')]),
+    ...R.delikler.map(d => ['Delik', `${d.kanat} ${d.ad}`, '', '', R.takim, 'adet', `Ø ${n(d.cap)} mm; merkez içeriden bakışta sol kenardan ${n(d.x)} mm, alt kenardan ${n(d.y)} mm; temperden önce delinir`]),
     ...R.profiller.flatMap(q => q.parcalar.map(b => ['Profil', [q.kod, q.ad].filter(Boolean).join(' '), '', b.boy, b.adet, 'adet', Cikti.renk(d.bilgi).ad + '; ' + b.kesim])),
     ...R.aksesuar.map(q => ['Aksesuar', q.ad, '', '', q.miktar, q.birim, q.not]),
     ['Not', TEMEL.ad + ': profil payları yaklaşıktır; üretimden önce seri kataloğuyla doğrulayın.', '', '', '', '', '']];
@@ -1264,7 +1307,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   /* Yazdırma: bağımsız sitede doğrudan; claude.ai pencereyi engellediği için kendi kendine yazdıran dosya iner */
   const sayfaSec = () => { document.querySelector('.sayfasec').innerHTML = Cikti.SAYFA.map(([k, a]) => `<label class="sec" for="s-${k}"><input type="checkbox" id="s-${k}" data-s="${k}"${sayfalar.includes(k) ? ' checked' : ''}>${a}</label>`).join(''); };
-  document.querySelector('.sayfasec').onchange = () => { sayfalar = [...document.querySelectorAll('[data-s]:checked')].map(q => q.dataset.s); $('yazdir').disabled = !sayfalar.length; ciktiYaz(); sakla(); };
+  document.querySelector('.sayfasec').onchange = () => { sayfalar = [...document.querySelectorAll('[data-s]:checked')].map(q => q.dataset.s); $('yazdir').disabled = bozuk || !sayfalar.length; ciktiYaz(); sakla(); };
   $('cikti-not').textContent = claudede ? 'Her bölüm ayrı A4 sayfasına çıkar. Buradan inen dosyayı açınca yazdırma penceresi gelir; yazıcıya gönderebilir ya da PDF kaydedebilirsiniz.' : 'Her bölüm ayrı A4 sayfasına çıkar. Yazdırma penceresinde yazıcıyı ya da “PDF olarak kaydet” seçeneğini kullanın.';
   if (claudede) $('yazdir').textContent = 'Çıktı dosyasını indir';
   $('yazdir').onclick = async () => {

@@ -1,7 +1,7 @@
 /* Ölçü hesabı, mm. Balkon soldan sağa sıralı kollardan oluşur (içeriden bakışta); düz = 1 kol, L = 2, U = 3.
    Kol içindeki x, kolun dış yüzünde sol uçtan başlar; z dış yüzden içeri doğrudur. */
 (function (kok) {
-  const CAM_KG = 2.5, HARF = 'ABCDEFGH', cot = d => 1 / Math.tan(d * Math.PI / 180), yuv = v => Math.round(v * 10) / 10;
+  const CAM_KG = 2.5, HARF = 'ABCDEFGHJKLMNPRSTUVYZWXQ', cot = d => 1 / Math.tan(d * Math.PI / 180), yuv = v => Math.round(v * 10) / 10;
   const DELIK = { menfez: { ad: 'Menfez', cap: 150 }, kombi: { ad: 'Kombi bacası', cap: 110 } };
   const YON = { sol: 'Sola toplanır', sag: 'Sağa toplanır', iki: 'İki yana toplanır', sabit: 'Açılmaz, sabit' };
   const kol = (L, n, yon) => ({ L, n, yon, solN: Math.ceil(n / 2), en: [], sabit: [] });
@@ -59,7 +59,7 @@
   }
 
   function hesapla(S) {
-    const p = S.p, uyari = [], kombi = new Set(S.delikler.filter(d => d.tur === 'kombi').map(d => d.kanat));
+    const p = S.p, takim = S.takim || 1, uyari = [], kombi = new Set(S.delikler.filter(d => d.tur === 'kombi').map(d => d.kanat));
     const kollar = S.kollar.map((k, i) => kolHesap(k, i, S, kombi, uyari));
     const yanBoy = S.h - p.tavanPayi - p.altKasa - p.ustKasa, kanatH = yanBoy - 2 * p.kasaBosluk, camH = Math.floor(kanatH - 2 * p.bazaH + 2 * p.camGir + p.camBoyEk);
     const kotu = kollar.findIndex(k => !k); if (kotu >= 0) return { hata: `${HARF[kotu]} kolunda camlar 10 cm’den dar kalıyor. Kanat sayısını azaltın ya da ölçüyü büyütün.` };
@@ -81,7 +81,7 @@
     if (S.h > p.maxH) uyari.push(`Sistem yüksekliği ${S.h} mm; bu seride sınır ${p.maxH} mm.`);
 
     /* Profil kesimleri */
-    const topla = l => { const m = new Map(); l.forEach(([boy, kesim, adet = 1]) => { if (!adet) return; boy = yuv(boy); const a = boy + '|' + kesim, q = m.get(a); if (q) q.adet += adet; else m.set(a, { boy, kesim, adet }); }); return [...m.values()].sort((a, b) => b.boy - a.boy); };
+    const topla = l => { const m = new Map(); l.forEach(([boy, kesim, adet = 1]) => { if (!adet) return; boy = yuv(boy); adet *= takim; const a = boy + '|' + kesim, q = m.get(a); if (q) q.adet += adet; else m.set(a, { boy, kesim, adet }); }); return [...m.values()].sort((a, b) => b.boy - a.boy); };
     const P = (ad, kod, kgm, l, stok) => { const parcalar = topla(l); return { ad, kod, parcalar, stok: stokBoy(parcalar, p.testere, stok), kg: parcalar.reduce((t, q) => t + q.boy * q.adet, 0) / 1000 * kgm }; };
     const uc = u => u.tip === 'duvar' ? 'düz' : String(yuv((180 - u.aci) / 2)).replace('.', ',') + '° gönye';
     const kasa = kollar.map(k => [k.ray + p.kasaEk, uc(k.sol) === uc(k.sag) ? `İki uç ${uc(k.sol)}` : `Sol uç ${uc(k.sol)}, sağ uç ${uc(k.sag)}`]), baza = hep.map(q => [q.cam + p.bazaEk, 'İki uç düz']);
@@ -96,7 +96,7 @@
 
     /* Aksesuar */
     const adet = hep.length, oynar = hep.filter(q => q.yigin).length, mt = mm => Math.ceil(mm / 100) / 10, camTop = hep.reduce((t, q) => t + q.cam, 0), rayTop = kollar.reduce((t, k) => t + k.ray, 0), Ltop = kollar.reduce((t, k) => t + k.L, 0);
-    const vida = kollar.reduce((t, k) => t + Math.ceil(k.ray / p.vidaAra) + 1, 0), ilkler = yigin.map(y => y.ilk.kod).join(', '), A = [], e = (ad, m, b, n) => { if (m > 0) A.push({ ad, miktar: m, birim: b, not: n }); };
+    const vida = kollar.reduce((t, k) => t + Math.ceil(k.ray / p.vidaAra) + 1, 0), ilkler = yigin.map(y => y.ilk.kod).join(', '), A = [], e = (ad, m, b, n) => { if (m > 0) A.push({ ad, miktar: yuv(m * takim), birim: b, not: n }); };
     if (p.cita) {
       const sur = oynar - yigin.length;
       e('Kılavuz teker KPO-CMD-1', 2 * sur, 'adet', 'Kayan kanat başına alt ve üst 1'); e('Düz teker KPO-CMK-2', 2 * sur, 'adet', 'Kayan kanat başına alt ve üst 1');
@@ -107,7 +107,7 @@
       e('Dereceli gönye KPO-DGM-15', 2 * acilar.length, 'adet', 'Alt ve üst kasa köşesi'); e('Yan kasa aparatı KPO-YKA-6', 4, 'adet', 'Yan kasa alt ve üst uçları');
       e('Ara çıta contası KPO-AÇC-20', mt(2 * adet * camH), 'm', 'Kanat yanları'); e('Baza contası KPO-BC-21', mt(4 * camTop), 'm', 'Alt ve üst baza, iki sıra'); e('Cam contası KPO-CC-22', mt(4 * camTop + 4 * adet * camH), 'm', 'Camın dört kenarı, iki yüz');
     } else {
-      e('Köşe birleşim takozu', 2 * acilar.length, 'adet', 'Alt ve üst kasa köşesi'); e('Şeffaf köşe fitili', acilar.length, 'adet', `${camH} mm boy; ${acilar.map(a => a + '°').join(', ')}`);
+      e('Köşe birleşim takozu', 2 * acilar.length, 'adet', 'Alt ve üst kasa köşesi'); e('Şeffaf köşe fitili', acilar.length, 'adet', `${camH} mm boy; ${[...new Set(acilar)].map(a => String(a).replace('.', ',') + '°').join(', ')}`);
       e('Şeffaf kanat arası fitil', adet - N, 'adet', `${camH} mm boy, komşu camların arası`); e('Yan kasa kapama fitili', 2, 'adet', `${camH} mm boy, duvar dibi`);
       e('Baza cam sıkma fitili', mt(4 * camTop), 'm', 'Alt ve üst baza, camın iki yüzü'); e('Kasa kıl fitili', mt(4 * rayTop), 'm', 'Alt ve üst kasa, iki sıra');
       e('Alt teker ayağı', p.teker * adet, 'adet', `Kanat başına ${p.teker}, çift rulmanlı`); e('Üst teker ayağı', p.teker * adet, 'adet', `Kanat başına ${p.teker}, çift rulmanlı`);
@@ -118,17 +118,39 @@
 
     const yiginEn = Math.max(0, ...yigin.map(({ k, y }) => k[y].yigPay + 2 + k.kanatlar.filter(q => q.yigin === y).length * (p.bazaG + 2)));
     const donus = acilar.reduce((t, a) => t + 180 - a, 0); if (donus > 181) uyari.push('Kolların toplam dönüşü 180°’yi geçiyor; bina ve zemin çizilmez.');
-    return { S, p, h: S.h, kollar, yanBoy, kanatH, camH, camlar, adet, oynar, delikler, profiller, aksesuar: A, uyari, donus, acilar, camM2: camlar.reduce((t, c) => t + c.m2, 0), kg: camlar.reduce((t, c) => t + c.kg, 0), agir, profilKg: profiller.reduce((t, q) => t + q.kg, 0),
-      sistemM2: Ltop * S.h / 1e6, toplanma: yiginEn, uzanma: oynar ? Math.max(...hep.filter(q => q.yigin).map(q => q.cam)) + p.kasaG / 2 : 0 };
+    return { S, p, takim, h: S.h, kollar, yanBoy, kanatH, camH, camlar, adet, oynar, delikler, profiller, aksesuar: A, uyari, donus, acilar, camM2: takim * camlar.reduce((t, c) => t + c.m2, 0), kg: takim * camlar.reduce((t, c) => t + c.kg, 0), agir, profilKg: profiller.reduce((t, q) => t + q.kg, 0),
+      sistemM2: takim * Ltop * S.h / 1e6, toplanma: yiginEn, uzanma: oynar ? Math.max(...hep.filter(q => q.yigin).map(q => q.cam)) + p.kasaG / 2 : 0 };
   }
 
-  function stokBoy(parcalar, testere, stok) {                 // en uzundan başlayarak stok boylara yerleştir; stoktan uzun parça eklenir
-    const boylar = []; let ek = 0;
-    parcalar.flatMap(q => Array(q.adet).fill(q.boy)).sort((x, y) => y - x).forEach(b => {
-      while (b > stok) { ek++; b -= stok; }
-      const i = boylar.findIndex(k => k >= b + testere || k === b); if (i < 0) boylar.push(stok - b - testere); else boylar[i] -= b + testere;
+  /* Cephe (kol) sayısını değiştir: uçtaki kollar kalır, aradakiler çoğalır; toplam dönüş köşelere eşit bölünür */
+  function cephe(kollar, acilar, N) {
+    const k = kollar.map(q => ({ ...q, en: [...q.en], sabit: [...q.sabit] })), kop = q => ({ ...q, en: [...q.en], sabit: [...q.sabit] });
+    while (k.length > N) k.splice(k.length > 2 ? Math.floor(k.length / 2) : k.length - 1, 1);
+    while (k.length < N) { if (k.length < 2) k.push(kol(1000, 2, 'sag')); else k.splice(Math.floor(k.length / 2), 0, k.length === 2 ? kol(1000, 2, 'sag') : kop(k[Math.floor(k.length / 2)])); }
+    const donus = Math.min(180, acilar.reduce((t, a) => t + 180 - a, 0) || 90);
+    return { kollar: k, acilar: Array(Math.max(0, N - 1)).fill(N > 1 ? Math.max(60, yuv(180 - donus / (N - 1))) : 0) };
+  }
+
+  /* En uzundan başlayarak stok boylara yerleştir; stoktan uzun parça eklenir. Aynı boylar topluca yerleşir, adet büyüse de hızlı kalır. */
+  function stokBoy(parcalar, testere, stok) {
+    let boylar = [], ek = 0; const ihtiyac = new Map();
+    parcalar.forEach(q => { const k = Math.max(0, Math.ceil(q.boy / stok) - 1), b = yuv(q.boy - k * stok); ek += k * q.adet; ihtiyac.set(b, (ihtiyac.get(b) || 0) + q.adet); });
+    [...ihtiyac].sort((a, b) => b[0] - a[0]).forEach(([b, m]) => {
+      const yeni = [], koy = (kalan, adet) => {
+        const c = Math.floor((kalan + testere) / (b + testere) + 1e-9); if (!c || !m) { yeni.push([kalan, adet]); return; }
+        const dolu = Math.min(adet, Math.floor(m / c)); if (dolu) { yeni.push([kalan - c * (b + testere), dolu]); m -= dolu * c; }
+        if (adet > dolu) { const s = m; m = 0; if (s) yeni.push([kalan - s * (b + testere), 1]); if (adet - dolu - !!s) yeni.push([kalan, adet - dolu - !!s]); }
+      };
+      boylar.forEach(([k, a]) => koy(k, a)); if (m) { const c = Math.floor((stok + testere) / (b + testere) + 1e-9); koy(stok, Math.ceil(m / c)); }
+      boylar = yeni;
     });
-    return boylar.length + ek;
+    return boylar.reduce((t, q) => t + q[1], 0) + ek;
+  }
+
+  /* Birinci kolun yönü: ortadaki kol ya da orta köşe tam karşıya baksın */
+  function planYon(acilar) {
+    const N = acilar.length + 1, m = Math.floor(N / 2); let f = 0; for (let i = 0; i < m; i++) f -= (180 - acilar[i]) * (N > 2 && N % 2 === 0 && i === m - 1 ? .5 : 1);
+    return f * Math.PI / 180;
   }
 
   /* Plan geometrisi: x sağa, z içeri. ilk: birinci kolun yön açısı (radyan) */
@@ -159,6 +181,6 @@
     if (tip) return { dis: [[0, 0], [o - 7, 0], [o - 7, 11], [o + 7, 11], [o + 7, 0], [g, 0], [g, h], [g - 3.5, h], [g - 3.5, t], [3.5, t], [3.5, h], [0, h]], bos: [dik(1.5, 1.5, o - 8.5, t - 1.5), dik(o + 8.5, 1.5, g - 1.5, t - 1.5)] };
     return { dis: [[0, 0], [g, 0], [g, h], [g - 4, h], [g - 4, t], [4, t], [4, h], [0, h]], bos: [dik(2.5, 2.5, g - 2.5, t - 2.5)] };
   }
-  const api = { DELIK, YON, SEKIL, HARF, kol, hesapla, geometri, koseUcu, kasaKesit, bazaKesit };
+  const api = { DELIK, YON, SEKIL, HARF, kol, cephe, hesapla, geometri, planYon, koseUcu, stokBoy, kasaKesit, bazaKesit };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else kok.Hesap = api;
 })(typeof self !== 'undefined' ? self : this);
