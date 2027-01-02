@@ -2,12 +2,14 @@
 
 ## Cam balkon programları
 
-`programlar/` içindeki iki dosya birbirinden bağımsızdır ve çift tıklayınca tarayıcıda açılır:
+`programlar/` içindeki iki program birbirinden bağımsızdır ve çift tıklayınca tarayıcıda açılır:
 
 - `cam-balkon-gold.html`: Gold serisi, tek cam.
 - `cam-balkon-orion.html`: Kupa Orion, 28 mm ısıcam.
 
-İkisi aynı kaynaktan `node derle.js` ile üretilir. Kaynağı değiştirince yeniden çalıştırın.
+`programlar/degisiklikler.html`: yapılan değişikliklerin ve bekleyen işlerin notları (elle yazılır).
+
+İki program aynı kaynaktan `node derle.js` ile üretilir. Kaynağı değiştirince yeniden çalıştırın.
 
 - `seriler.js`: profil serileri; ölçü, pay, ağırlık ve kodlar.
 - `hesap.js`: düz, L, U ve açılı balkon için cam, profil ve aksesuar hesabı (mm); delik denetimi; plan geometrisi.
