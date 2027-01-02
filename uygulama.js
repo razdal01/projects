@@ -6,7 +6,7 @@
   // [anahtar, etiket, en az, en çok, bölen]: boylar cm, paylar mm girilir
   const ANA = [['h', 'Yükseklik (cm)', 50, 350, 10], ['parapet', 'Parapet, görsel için (cm)', 0, 130, 10]];
   const CAMA = [['cam', 'Cam toplam kalınlığı (mm)', 4, 40, 1], ['bosluk', 'Isıcam ara boşluğu (tek camda 0)', 0, 24, 1]];
-  const PAY = [['duvarPayi', 'Duvar montaj payı', 0, 40, 1], ['tavanPayi', 'Tavan montaj payı', 0, 40, 1], ['kasaG', 'Kasa genişliği', 40, 100, 1], ['altKasa', 'Alt kasa yüksekliği', 35, 120, 1], ['ustKasa', 'Üst kasa yüksekliği', 35, 160, 1], ['yan', 'Duvar tarafı, kasadan cama', 5, 80, 1], ['yanG', 'Yan kasa kalınlığı', 5, 60, 1], ['bazaG', 'Baza genişliği', 20, 50, 1], ['bazaH', 'Baza yüksekliği', 30, 80, 1], ['camGir', 'Camın bazaya girişi', 8, 25, 1], ['kasaBosluk', 'Baza ile kasa arası', 0, 20, 1], ['kanatAra', 'İki cam arası', 0, 30, 1], ['ilkEk', 'İlk açılan kanatta ek ara', 0, 60, 1], ['koseBosluk', 'Köşe payı (90° için)', 12, 80, 1], ['citaG', 'Ara çıta genişliği', 8, 40, 1], ['citaGir', 'Çıtanın cama binmesi', 5, 20, 1],
+  const PAY = [['duvarPayi', 'Duvar montaj payı', 0, 40, 1], ['tavanPayi', 'Tavan montaj payı', 0, 40, 1], ['kasaG', 'Kasa genişliği', 40, 100, 1], ['altKasa', 'Alt kasa yüksekliği', 35, 120, 1], ['ustKasa', 'Üst kasa yüksekliği', 35, 160, 1], ['yan', 'Duvar tarafı, kasadan cama', 5, 80, 1], ['yanG', 'Yan kasa kalınlığı', 5, 60, 1], ['bazaG', 'Baza genişliği', 20, 50, 1], ['bazaH', 'Baza yüksekliği', 30, 80, 1], ['camGir', 'Camın bazaya girişi', 8, 25, 1], ['kasaBosluk', 'Baza ile kasa arası', 0, 20, 1], ['kanatAra', 'İki cam arası', 0, 30, 1], ['ilkEk', 'İlk açılan kanatta ek ara', 0, 60, 1], ['kucukPay', 'Küçük köşe kapağı payı (90°)', 0, 80, 1], ['buyukPay', 'Büyük köşe kapağı payı (90°)', 0, 80, 1], ['citaG', 'Ara çıta genişliği', 8, 40, 1], ['citaGir', 'Çıtanın cama binmesi', 5, 20, 1],
     ['camEnEk', 'Cam eni düzeltmesi (+/−)', -100, 100, 1], ['camBoyEk', 'Cam boyu düzeltmesi (+/−)', -200, 200, 1], ['bazaEk', 'Baza boyu düzeltmesi (+/−)', -50, 50, 1], ['kasaEk', 'Kasa boyu düzeltmesi (+/−)', -100, 100, 1], ['yanEk', 'Yan kasa düzeltmesi (+/−)', -100, 100, 1], ['citaEk', 'Çıta boyu düzeltmesi (+/−)', -100, 100, 1],
     ['maxEn', 'En geniş cam sınırı', 300, 1500, 1], ['maxBoy', 'En yüksek cam sınırı', 1000, 3500, 1], ['maxH', 'En yüksek sistem sınırı', 1000, 3500, 1], ['maxKg', 'En ağır cam sınırı (kg, yoksa 0)', 0, 200, 1], ['stok', 'Profil stok boyu', 3000, 7000, 1], ['stokYan', 'Yan kasa stok boyu', 3000, 7000, 1], ['testere', 'Testere payı', 0, 10, 1], ['vidaAra', 'Vida aralığı', 100, 1000, 1], ['teker', 'Kanat başına teker', 1, 6, 1],
     ['kgKasa', 'Kasa ağırlığı (kg/m)', 0, 5, 1], ['kgBaza', 'Baza ağırlığı (kg/m)', 0, 5, 1], ['kgYan', 'Yan kasa ağırlığı (kg/m)', 0, 5, 1], ['kgCita', 'Çıta ağırlığı (kg/m)', 0, 5, 1]];
@@ -22,12 +22,17 @@
   const bAlan = ([k, ad, t]) => `<label class="a${t === 'alan' ? ' genis' : ''}" for="b-${k}">${ad}${Array.isArray(t) ? `<select id="b-${k}">${t.map(x => `<option>${x}</option>`).join('')}</select>` : t === 'alan' ? `<textarea id="b-${k}" maxlength="600"></textarea>` : `<input id="b-${k}" type="${t || 'text'}" ${t === 'number' ? `min="0" ${k === 'iskonto' || k === 'kdv' ? 'max="100"' : ''} step="any" inputmode="decimal"` : t === 'color' ? '' : 'maxlength="120"'}>`}</label>`;
   $('b-urun').innerHTML = B_URUN.map(bAlan).join(''); $('b-kisi').innerHTML = B_KISI.map(bAlan).join(''); $('b-fiyat').innerHTML = B_FIYAT.map(bAlan).join('');
 
-  const ilk = () => { const q = Hesap.SEKIL.L; return { h: 1850, parapet: 900, takim: 1, p: { ...TEMEL.p }, kollar: q.kollar(), acilar: [...q.acilar], delikler: [], bilgi: { ...bilgiIlk } }; };
+  const aralik = (v, mn, mx) => typeof v === 'number' && v >= mn && v <= mx;
+  const kutu = ad => { const k = ANAHTAR + '-' + ad; return { al() { try { const o = JSON.parse(localStorage.getItem(k)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } }, koy(o) { try { localStorage.setItem(k, JSON.stringify(o)); return true; } catch { return false; } } }; };
+  const seriler = kutu('seriler'), isler = kutu('isler'), KOD = ['kKasa', 'kBaza', 'kYan', 'kCita'];
+  /* Kayıttaki seri; eksik ya da bozuk değer yerine programın ilk değeri */
+  const seriBul = ad => { const q = seriler.al(), v = Object.hasOwn(q, ad) ? q[ad] : ad === TEMEL.ad ? TEMEL : null; return v && { p: gecerliP(v.p), kod: Object.fromEntries(KOD.map(k => [k, typeof v.kod?.[k] === 'string' ? v.kod[k].slice(0, 120) : TEMEL.kod[k]])) }; };
+  const ilk = () => { const q = Hesap.SEKIL.L, t = seriBul(TEMEL.ad); return { h: 1850, parapet: 900, takim: 1, p: { ...t.p }, kollar: q.kollar(), acilar: [...q.acilar], delikler: [], bilgi: { ...bilgiIlk, ...t.kod } }; };
   let d = ilk(), sayfalar = Cikti.SAYFA.map(q => q[0]), foto = null, fotoBek, R, sahne = null, bozuk = false, sonKayit = null; const gecmis = [];
   const oku = k => k in d.p ? d.p[k] : d[k], koy = (k, v) => { if (k in d.p) d.p[k] = v; else d[k] = v; };
-  const aralik = (v, mn, mx) => typeof v === 'number' && v >= mn && v <= mx;
 
   /* Kayıttan okunan her değer denetlenir; bozuk olan yerine ilk değer kalır */
+  const KAP = { kucuk: ['Küçük', 'kucukPay'], buyuk: ['Büyük', 'buyukPay'] };
   const DEL = [['cap', 'Delik çapı', 20, 300], ['x', 'Sol kenardan', 10, 5000], ['y', 'Alt kenardan', 10, 5000]], KOLMAX = Hesap.HARF.length, NMAX = 30, TMAX = 999;
   function gecerliBilgi(o) { const y = { ...bilgiIlk }; if (o && typeof o === 'object') { B.forEach(([k, , t]) => { if (typeof o[k] === 'string' && (!Array.isArray(t) || t.includes(o[k]))) y[k] = o[k].slice(0, 600); }); if (typeof o.seri === 'string') y.seri = o.seri.slice(0, 60); } return y; }
   function gecerliP(o) { const y = { ...TEMEL.p }; if (o && typeof o === 'object') { PV.forEach(([k, , mn, mx, b]) => { if (aralik(o[k], mn * b, mx * b) && (!tamsayi.has(k) || Number.isInteger(o[k]))) y[k] = o[k]; }); } return y; }
@@ -40,7 +45,7 @@
     y.p = gecerliP(o.p); ANA.forEach(([k, , mn, mx, b]) => { if (aralik(o[k], mn * b, mx * b)) y[k] = o[k]; }); y.bilgi = gecerliBilgi(o.bilgi); if (Number.isInteger(o.takim) && aralik(o.takim, 1, TMAX)) y.takim = o.takim;
     const kl = (Array.isArray(o.kollar) ? o.kollar : []).slice(0, KOLMAX).filter(k => k && aralik(k.L, 300, 12000) && Number.isInteger(k.n) && aralik(k.n, 1, NMAX) && Object.hasOwn(Hesap.YON, k.yon));
     if (kl.length) {
-      y.kollar = kl.map(k => ({ L: k.L, n: k.n, yon: k.yon, solN: Number.isInteger(k.solN) && aralik(k.solN, 0, k.n) ? k.solN : Math.ceil(k.n / 2), en: Array.from({ length: k.n }, (_, i) => aralik(k.en?.[i], 100, 2000) ? k.en[i] : 0), sabit: (Array.isArray(k.sabit) ? k.sabit : []).filter(i => Number.isInteger(i) && i >= 0 && i < k.n) }));
+      y.kollar = kl.map(k => ({ L: k.L, n: k.n, yon: k.yon, kapSol: KAP[k.kapSol] ? k.kapSol : 'kucuk', kapSag: KAP[k.kapSag] ? k.kapSag : 'buyuk', solN: Number.isInteger(k.solN) && aralik(k.solN, 0, k.n) ? k.solN : Math.ceil(k.n / 2), en: Array.from({ length: k.n }, (_, i) => aralik(k.en?.[i], 100, 2000) ? k.en[i] : 0), sabit: (Array.isArray(k.sabit) ? k.sabit : []).filter(i => Number.isInteger(i) && i >= 0 && i < k.n) }));
       y.acilar = kl.slice(1).map((_, i) => aralik(o.acilar?.[i], 60, 179) ? o.acilar[i] : 90);
     }
     y.delikler = (Array.isArray(o.delikler) ? o.delikler : []).filter(q => q && Object.hasOwn(D, q.tur) && /^[A-Z]\d{1,2}$/.test(q.kanat) && DEL.every(([k, , mn, mx]) => aralik(q[k], mn, mx))).slice(0, 40).map(({ tur, kanat, cap, x, y }) => ({ tur, kanat, cap, x, y }));
@@ -58,8 +63,9 @@
   function kolFormu() {
     const acik = new Set([...document.querySelectorAll('.kolk details[open]')].map(q => q.dataset.i)), N = d.kollar.length;
     $('sekil').innerHTML = Object.entries(Hesap.SEKIL).map(([k, q]) => `<button type="button" data-sekil="${k}" aria-pressed="${q.acilar.length === N - 1 && q.acilar.every((a, i) => a === d.acilar[i])}">${q.ad}</button>`).join('');
+    const kap = (i, a, yan) => `<label class="a" for="k${i}-${a}">${Hesap.HARF[i]} kolu kapağı (${yan})<select id="k${i}-${a}" data-i="${i}" data-k="${a}">${Object.entries(KAP).map(([v, [ad, p]]) => `<option value="${v}"${v === d.kollar[i][a] ? ' selected' : ''}>${ad}, ${n(d.p[p] / 10)} cm</option>`).join('')}</select></label>`;
     $('kollar').innerHTML = d.kollar.map((k, i) => { const h = Hesap.HARF[i], num = (a, ad, v, mn, mx, st = 1) => `<label class="a" for="k${i}-${a}">${ad}<input id="k${i}-${a}" data-i="${i}" data-k="${a}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}" value="${v}"></label>`;
-      return `${i ? `<label class="a aci" for="k${i}-aci">${Hesap.HARF[i - 1]} ile ${h} arası köşe açısı (°)<input id="k${i}-aci" data-i="${i}" data-k="aci" type="number" inputmode="decimal" min="60" max="179" step="any" value="${d.acilar[i - 1]}"></label>` : ''}
+      return `${i ? `<div class="alanlar aci"><label class="a" for="k${i}-aci">${Hesap.HARF[i - 1]} ile ${h} arası köşe açısı (°)<input id="k${i}-aci" data-i="${i}" data-k="aci" type="number" inputmode="decimal" min="60" max="179" step="any" value="${d.acilar[i - 1]}"></label>${kap(i - 1, 'kapSag', 'sol taraf')}${kap(i, 'kapSol', 'sağ taraf')}</div>` : ''}
       <fieldset class="kolk"><legend>${N > 1 ? h + ' kolu' : 'Balkon'}</legend><div class="alanlar">${num('L', 'Boy, dıştan dışa (cm)', k.L / 10, 30, 1200, 'any')}${num('n', 'Cam (kanat) sayısı', k.n, 1, NMAX)}
       <label class="a" for="k${i}-yon">Açılma<select id="k${i}-yon" data-i="${i}" data-k="yon">${Object.entries(Hesap.YON).map(([a, b]) => `<option value="${a}"${a === k.yon ? ' selected' : ''}>${b}</option>`).join('')}</select></label>${k.yon === 'iki' ? num('solN', 'Sola toplanan kanat', k.solN, 0, k.n) : ''}</div>
       <details data-i="${i}"${acik.has(String(i)) ? ' open' : ''}><summary>Kanatları tek tek ayarla</summary><p class="notc" style="margin:0 0 10px">Boş bırakılan cam enleri kalan yeri eşit paylaşır.</p><div class="knt">${Array.from({ length: k.n }, (_, j) => `<div><label class="a" for="k${i}e${j}">${h}${j + 1} cam eni (mm)<input id="k${i}e${j}" data-i="${i}" data-j="${j}" data-k="en" type="number" inputmode="decimal" min="100" max="2000" step="any" value="${k.en[j] || ''}" placeholder="eşit"></label><label class="sec" for="k${i}s${j}"><input type="checkbox" id="k${i}s${j}" data-i="${i}" data-j="${j}" data-k="sabit"${k.sabit.includes(j) ? ' checked' : ''}>Sabit</label></div>`).join('')}</div></details>
@@ -84,6 +90,7 @@
     const { i, j, k } = e.target.dataset; if (!k) return; const q = d.kollar[i], v = parseFloat(e.target.value);
     const hata = (kosul, m) => { e.target.setAttribute('aria-invalid', !kosul); if (!kosul) $('uyari').textContent = m; return !kosul; };
     if (k === 'yon') { q.yon = e.target.value; kolFormu(); $(e.target.id).focus(); }
+    else if (k === 'kapSol' || k === 'kapSag') q[k] = e.target.value;
     else if (k === 'sabit') q.sabit = e.target.checked ? [...q.sabit, +j] : q.sabit.filter(x => x !== +j);
     else if (k === 'en') { const bos = e.target.value === '' && e.target.validity.valid; if (hata(bos || aralik(v, 100, 2000), 'Cam eni 100 ile 2000 mm arasında olmalı; eşit bölmek için boş bırakın.')) return; q.en[j] = bos ? 0 : v; }
     else if (k === 'aci') { if (hata(aralik(v, 60, 179), 'Köşe açısı 60 ile 179 derece arasında olmalı.')) return; d.acilar[i - 1] = v; }
@@ -93,16 +100,27 @@
     gecik();
   });
 
-  /* Seriler: programın kendi serisi ve kullanıcının kaydettikleri */
-  const kutu = ad => { const k = ANAHTAR + '-' + ad; return { al() { try { const o = JSON.parse(localStorage.getItem(k)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return {}; } }, koy(o) { try { localStorage.setItem(k, JSON.stringify(o)); return true; } catch { return false; } } }; };
-  const seriler = kutu('seriler'), isler = kutu('isler'), KOD = ['kKasa', 'kBaza', 'kYan', 'kCita'];
-  function seriFormu() {
-    const o = Object.keys(seriler.al()), sec = d.bilgi.seri; $('seri').innerHTML = [...new Set([TEMEL.ad, ...o, sec])].map(a => `<option${a === sec ? ' selected' : ''}>${kac(a)}</option>`).join('');
-    $('seri-sil').hidden = !o.includes(sec); $('seri-ac').textContent = sec === TEMEL.ad ? TEMEL.kaynak : 'Kendi kaydettiğiniz seri.';
+  /* Seriler: programın kendi serisi de değiştirilebilir; değişen hâli aynı adla saklanır, fabrika ayarına dönülebilir */
+  const ayni = (a, b) => PV.every(([k]) => a.p[k] === b.p[k]) && KOD.every(k => a.kod[k] === b.kod[k]);
+  const seriDurum = t => { $('seri-durum').textContent = t; }, simdi = () => ({ p: { ...d.p }, kod: Object.fromEntries(KOD.map(k => [k, d.bilgi[k]])) });
+  function seriIsaret() {                                     // kaydedilmemiş değişiklik varsa güncelleme düğmesi açılır
+    const k = seriBul(d.bilgi.seri), fark = !k || !ayni(simdi(), k); $('seri-guncelle').disabled = !fark; $('seri-fark').hidden = !fark;
   }
-  $('seri').onchange = e => { const ad = e.target.value, q = ad === TEMEL.ad ? { p: TEMEL.p, kod: TEMEL.kod } : seriler.al()[ad]; if (!q) return; const o = kopyala(d); d.p = gecerliP(q.p); d.bilgi = gecerliBilgi({ ...d.bilgi, ...q.kod, seri: ad }); if (yenile(o)) doldur(); else seriFormu(); };
-  $('seri-kaydet').onclick = () => { const ad = $('seri-ad').value.trim().slice(0, 60); if (!ad || ad === TEMEL.ad) { $('seri-durum').textContent = ad ? 'Bu ad programın kendi serisine ait; başka ad yazın.' : 'Önce seriye bir ad yazın.'; $('seri-ad').focus(); return; } const o = seriler.al(); o[ad] = { p: d.p, kod: Object.fromEntries(KOD.map(k => [k, d.bilgi[k]])) }; $('seri-durum').textContent = seriler.koy(o) ? `“${ad}” serisi kaydedildi.` : 'Bu tarayıcı kayda izin vermiyor.'; d.bilgi.seri = ad; seriFormu(); yaz(); sakla(); };
-  $('seri-sil').onclick = () => { const o = seriler.al(), ad = d.bilgi.seri; delete o[ad]; seriler.koy(o); d.p = { ...TEMEL.p }; Object.assign(d.bilgi, TEMEL.kod, { seri: TEMEL.ad }); doldur(); yaz(); sakla(); $('seri-durum').textContent = `“${ad}” silindi.`; };
+  function seriFormu() {
+    const o = seriler.al(), sec = d.bilgi.seri, temel = sec === TEMEL.ad; $('seri').innerHTML = [...new Set([TEMEL.ad, ...Object.keys(o), sec])].map(a => `<option${a === sec ? ' selected' : ''}>${kac(a)}</option>`).join('');
+    $('seri-sil').hidden = !Object.hasOwn(o, sec); $('seri-sil').textContent = temel ? 'Fabrika ayarına dön' : 'Bu seriyi sil'; delete $('seri-sil').dataset.emin; $('seri-adla').hidden = temel || !Object.hasOwn(o, sec);
+    $('seri-ac').textContent = !temel ? 'Kendi kaydettiğiniz seri.' : Object.hasOwn(o, sec) ? 'Bu seriyi kendi değerlerinizle değiştirdiniz.' : TEMEL.kaynak; seriIsaret();
+  }
+  const seriKoy = (ad, sil) => { const o = seriler.al(); if (sil) delete o[sil]; o[ad] = simdi(); if (!seriler.koy(o)) { seriDurum('Bu tarayıcı kayda izin vermiyor.'); return false; } d.bilgi.seri = ad; seriFormu(); yaz(); sakla(); return true; };
+  const yeniAd = () => { const ad = $('seri-ad').value.trim().slice(0, 60), t = !ad ? 'Önce kutuya seri adını yazın.' : ad === TEMEL.ad || Object.hasOwn(seriler.al(), ad) ? 'Bu adda bir seri var; başka ad yazın.' : ''; if (t) { seriDurum(t); $('seri-ad').focus(); return ''; } return ad; };
+  $('seri').onchange = e => { const ad = e.target.value, q = seriBul(ad); if (!q) return; const o = kopyala(d); d.p = gecerliP(q.p); d.bilgi = gecerliBilgi({ ...d.bilgi, ...q.kod, seri: ad }); if (yenile(o)) doldur(); else seriFormu(); seriDurum(''); };
+  $('seri-guncelle').onclick = () => { if (bozuk) return; if (seriKoy(d.bilgi.seri)) seriDurum(`“${d.bilgi.seri}” güncellendi. Yeni işler bu değerlerle açılır.`); };
+  $('seri-kaydet').onclick = () => { if (bozuk) return; const ad = yeniAd(); if (ad && seriKoy(ad)) { seriDurum(`“${ad}” serisi kaydedildi.`); $('seri-ad').value = ''; } };
+  $('seri-adla').onclick = () => { const eski = d.bilgi.seri, ad = yeniAd(), q = seriBul(eski); if (!ad || !q) return; const o = seriler.al(); delete o[eski]; o[ad] = q; if (!seriler.koy(o)) { seriDurum('Bu tarayıcı kayda izin vermiyor.'); return; } d.bilgi.seri = ad; seriFormu(); yaz(); sakla(); seriDurum(`“${eski}” adı “${ad}” oldu.`); $('seri-ad').value = ''; };
+  $('seri-sil').onclick = e => {
+    const ad = d.bilgi.seri, temel = ad === TEMEL.ad; if (!e.target.dataset.emin) { e.target.dataset.emin = 1; e.target.textContent = temel ? 'Dönmek için yine basın' : 'Silmek için yine basın'; return; }
+    const o = seriler.al(), eski = kopyala(d); delete o[ad]; seriler.koy(o); const q = seriBul(TEMEL.ad); d.p = gecerliP(q.p); Object.assign(d.bilgi, q.kod, { seri: TEMEL.ad }); if (yenile(eski)) doldur(); else seriFormu(); seriDurum(temel ? 'Fabrika ayarlarına dönüldü.' : `“${ad}” silindi.`);
+  };
 
   /* Kayıtlı işler */
   const isListe = () => { const o = isler.al(), a = Object.keys(o); $('isler').innerHTML = a.length ? a.map(k => `<li><span><b>${kac(k)}</b> ${kac(o[k]?.ozet || '')}</span><button type="button" data-ac="${kac(k)}">Aç</button><button type="button" data-issil="${kac(k)}">Sil</button></li>`).join('') : '<li>Henüz kayıtlı iş yok.</li>'; };
@@ -123,6 +141,7 @@
       <button type="button" data-sil="${i}" aria-label="${D[d.tur].ad} deliğini sil">Sil</button></div>`).join('');
   }
   function delikEkle(tur) {                                    // toplanma yerine en uzak kanadın üst kısmı; doluysa aşağı kaydır
+    clearTimeout(bek); yaz(); if (bozuk) return;               // bekleyen değişiklik önce hesaplansın; hesaplanamıyorsa uyarı görünür
     const i = tur === 'kombi' ? 0 : d.kollar.length - 1, k = d.kollar[i], j = k.yon === 'sol' ? k.n - 1 : k.yon === 'iki' ? Math.min(k.n - 1, k.solN) : 0, kanat = Hesap.HARF[i] + (j + 1), cap = D[tur].cap, x = Math.round(R.kollar[i].kanatlar[j].cam / 2);
     let y = Math.max(200, R.camH - 260); while (y > 400 && d.delikler.some(q => q.kanat === kanat && Math.abs(q.y - y) < (q.cap + cap) / 2 + 60)) y -= 50;
     d.delikler.push({ tur, kanat, cap, x, y }); delikFormu(); yaz(); sakla(); $(`d${d.delikler.length - 1}-kanat`).focus();
@@ -136,7 +155,7 @@
     $('alt').textContent = `${bilgi.seri}, ${Cikti.renk(bilgi).ad.toLocaleLowerCase('tr')} profil, ${camAd()}, ${R.adet} kanat${R.takim > 1 ? `, ${R.takim} adet balkon` : ''}`;
     const enler = [...new Set(R.camlar.map(c => c.g))], camEn = enler.length < 3 ? enler.map(n).join(' / ') : `${n(Math.min(...enler))}–${n(Math.max(...enler))}`;
     $('ozet').innerHTML = [['Cam ölçüsü', `${camEn} × ${n(R.camH)} mm`, `${R.adet} kanat${R.oynar < R.adet ? `, ${R.adet - R.oynar} sabit` : ''}`], [R.takim > 1 ? `Cam alanı, ${R.takim} balkon` : 'Net cam alanı', nk(R.camM2, 2) + ' m²', `Dıştan dışa sistem alanı ${nk(R.sistemM2, 2)} m²`], [R.takim > 1 ? `Cam ağırlığı, ${R.takim} balkon` : 'Toplam cam ağırlığı', nk(R.kg, 0) + ' kg', `En ağır cam ${nk(R.agir, 1)} kg, profil ${nk(R.profilKg, 1)} kg`], R.oynar ? ['Toplanma yeri', '≈ ' + n(Math.round(R.toplanma / 10)) + ' cm', `Yığının kapladığı en; ${n(Math.round(R.uzanma / 10))} cm içeri uzanır`] : ['Toplanma yeri', 'Yok', 'Bütün kanatlar sabit']].map(([a, b, c]) => `<div><dt>${a}</dt><dd>${b}<small>${c}</small></dd></div>`).join('');
-    $('uyari').textContent = R.uyari.join(' ');
+    $('uyari').textContent = R.uyari.join(' '); seriIsaret();
     $('c-gorunus').innerHTML = Cizim.gorunus(R); $('c-plan').innerHTML = Cizim.plan(R); $('c-delik').innerHTML = Cizim.delikli(R); $('c-delik').hidden = !R.delikler.length; $('tasma').textContent = n((p.bazaG - p.cam) / 2); $('c-kesit').innerHTML = Cizim.dusKesit(R);
     document.querySelectorAll('.kose-r').forEach(q => q.remove()); $('kesit-f').insertAdjacentHTML('afterend', Cizim.kose(R).replaceAll('class="y"', 'class="y kose-r"')); $('kose-mad').hidden = N < 2;
     const kb = document.querySelector('.gorunum [data-g=kose]'); if (kb) { kb.hidden = N < 2; if (N < 2 && kb.getAttribute('aria-pressed') === 'true') sec('ic'); }
@@ -147,8 +166,8 @@
     $('t-aks').innerHTML = R.aksesuar.map(q => `<tr>${td('Malzeme', kac(q.ad))}${td('Miktar', n(q.miktar) + ' ' + q.birim)}${td('Yer ve boy', q.not)}</tr>`).join('');
     const satir = d => d.map(([a, b], i) => `<li><span>${a}</span><b>${i === 0 || i === d.length - 1 ? '' : b < 0 ? '− ' : '+ '}${n(Math.abs(b))} mm</b></li>`).join('');
     $('h-boy').innerHTML = satir([['Net yükseklik', R.h], ['Tavan montaj payı', -p.tavanPayi], ['Alt ve üst kasa', -(p.altKasa + p.ustKasa)], ['Baza ile kasa arası, 2 yer', -2 * p.kasaBosluk], ['Alt ve üst baza', -2 * p.bazaH], ['Camın bazalara girişi', 2 * p.camGir], ...(p.camBoyEk ? [['Düzeltme', p.camBoyEk]] : []), ['Cam boyu', R.camH]]);
-    const k = R.kollar[0], elle = k.kanatlar.filter((q, j) => d.kollar[0].en[j] > 0), bos = k.n - elle.length, pay = u => u.tip === 'duvar' ? ['Duvar tarafı: montaj payı ve yan kasa', -u.pay] : [`Köşe tarafı, ${n(u.aci)}°`, -u.pay], yv = v => Math.round(v * 10) / 10;
-    $('h-en').innerHTML = satir([[N > 1 ? 'A kolu, dıştan dışa' : 'Balkon eni', k.L], ...[pay(k.sol), pay(k.sag)].map(q => [q[0], yv(q[1])]), ...(k.n > 1 ? [[`Cam araları, ${k.n - 1} yer`, -yv(k.araTop)]] : []), ...(elle.length ? [[`Elle girilen ${elle.length} cam`, -elle.reduce((t, q) => t + q.cam, 0)]] : []), bos ? [`Kalan ÷ ${bos}${p.camEnEk ? `, ${p.camEnEk > 0 ? '+' : '−'}${n(Math.abs(p.camEnEk))} düzeltme` : ''} = cam eni`, k.cam] : ['Kalan boşluk', yv(k.artik)]]) + R.kollar.slice(1).map(q => `<li><span>${q.ad} kolunda cam eni</span><b>${[...new Set(q.kanatlar.map(x => x.cam))].map(n).join(' / ')} mm</b></li>`).join('');
+    const k = R.kollar[0], elle = k.kanatlar.filter((q, j) => d.kollar[0].en[j] > 0), bos = k.n - elle.length, pay = u => u.tip === 'duvar' ? [['Duvar tarafı: montaj payı ve yan kasa', -u.pay]] : [[`${n(u.aci)}° köşenin dış ucundan eksenine`, -p.kasaG / 2 * u.c], [`${KAP[u.kap][0]} kapak payı`, -(u.pay - p.kasaG / 2 * u.c)]], yv = v => Math.round(v * 10) / 10;
+    $('h-en').innerHTML = satir([[N > 1 ? 'A kolu, dıştan dışa' : 'Balkon eni', k.L], ...[...pay(k.sol), ...pay(k.sag)].map(q => [q[0], yv(q[1])]), ...(k.n > 1 ? [[`Cam araları, ${k.n - 1} yer`, -yv(k.araTop)]] : []), ...(elle.length ? [[`Elle girilen ${elle.length} cam`, -elle.reduce((t, q) => t + q.cam, 0)]] : []), bos ? [`Kalan ÷ ${bos}${p.camEnEk ? `, ${p.camEnEk > 0 ? '+' : '−'}${n(Math.abs(p.camEnEk))} düzeltme` : ''} = cam eni`, k.cam] : ['Kalan boşluk', yv(k.artik)]]) + R.kollar.slice(1).map(q => `<li><span>${q.ad} kolunda cam eni</span><b>${[...new Set(q.kanatlar.map(x => x.cam))].map(n).join(' / ')} mm</b></li>`).join('');
     const pr = R.h - R.camH, at = p.altKasa + p.kasaBosluk + p.bazaH - p.camGir; $('zincir').innerHTML = [[at, ''], [R.camH, 'c'], [pr - at, '']].map(([w, c]) => `<i class="${c}" style="width:${w / R.h * 100}%"></i>`).join('');
     $('yer').textContent = `yaklaşık ${n(Math.ceil(R.uzanma / 10))} cm`;
     $('cam-not').textContent = `${camAd()}${bilgi.islem ? ', ' + bilgi.islem : ''}. Ölçüler mm.`;
@@ -175,7 +194,7 @@
     const t = HEP.find(q => 'g-' + q[0] === e.target.id); if (!t) return;
     const [k, ad, mn, mx, b] = t, v = parseFloat(e.target.value), ok = v >= mn && v <= mx && (!tamsayi.has(k) || Number.isInteger(v)); e.target.setAttribute('aria-invalid', !ok);
     if (!ok) { $('uyari').textContent = `${ad}: ${n(mn)} ile ${n(mx)} arasında bir değer yazın.`; return; }
-    koy(k, Math.round(v * b * 1000) / 1000); gecik();
+    koy(k, Math.round(v * b * 1000) / 1000); if (k === 'kucukPay' || k === 'buyukPay') kolFormu(); gecik();
   });
   $('delikler').addEventListener('input', e => {
     const k = e.target.dataset.k, i = e.target.closest('.dsatir')?.dataset.i; if (!k) return;

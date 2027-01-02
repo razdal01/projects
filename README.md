@@ -17,3 +17,5 @@
 - `uygulama.js`: form, kayıtlı işler, listeler ve indirme.
 
 Çok cepheli balkonda kollar A'dan başlayarak adlanır (en çok 24 kol). `takim` aynı balkondan kaç adet yapılacağıdır; miktarlar ve fiyat onunla çarpılır.
+
+Köşede her kolun ucu ayrı kapak alır (`kapSol`, `kapSag`: `kucuk` ya da `buyuk`). Paylar `kucukPay` ve `buyukPay`, köşe ekseninden cama, 90° için.

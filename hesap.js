@@ -4,7 +4,7 @@
   const CAM_KG = 2.5, HARF = 'ABCDEFGHJKLMNPRSTUVYZWXQ', cot = d => 1 / Math.tan(d * Math.PI / 180), yuv = v => Math.round(v * 10) / 10;
   const DELIK = { menfez: { ad: 'Menfez', cap: 150 }, kombi: { ad: 'Kombi bacası', cap: 110 } };
   const YON = { sol: 'Sola toplanır', sag: 'Sağa toplanır', iki: 'İki yana toplanır', sabit: 'Açılmaz, sabit' };
-  const kol = (L, n, yon) => ({ L, n, yon, solN: Math.ceil(n / 2), en: [], sabit: [] });
+  const kol = (L, n, yon) => ({ L, n, yon, kapSol: 'kucuk', kapSag: 'buyuk', solN: Math.ceil(n / 2), en: [], sabit: [] });
   const SEKIL = {
     duz: { ad: 'Düz', kollar: () => [kol(3000, 5, 'sag')], acilar: [] },
     L: { ad: 'L', kollar: () => [kol(1500, 3, 'sol'), kol(1500, 3, 'sag')], acilar: [90] },
@@ -12,13 +12,14 @@
     cumba: { ad: 'Cumba', kollar: () => [kol(1000, 2, 'sol'), kol(2000, 4, 'sag'), kol(1000, 2, 'sag')], acilar: [135, 135] }
   };
 
-  /* Köşede cam ucunun kolun dış ucundan uzaklığı. koseBosluk 90° için verilir, açı büyüdükçe kısalır. */
-  const koseUcu = (p, aci) => { const c = cot(aci / 2); return p.kasaG / 2 * c + (p.koseBosluk - 2) * c + 2; };
+  /* Köşede cam ucunun kolun dış ucundan uzaklığı. Pay, seçilen kapağa göre (küçük ya da büyük) 90° için verilir; açı büyüdükçe kısalır. */
+  const koseUcu = (p, aci, kap) => { const c = cot(aci / 2); return p.kasaG / 2 * c + ((kap === 'buyuk' ? p.buyukPay : p.kucukPay) - 2) * c + 2; };
 
   function kolHesap(k, i, S, kombi, uyari) {
     const p = S.p, ad = HARF[i], sayi = S.kollar.length, n = k.n;
     const sol = i ? { tip: 'kose', aci: S.acilar[i - 1] } : { tip: 'duvar' }, sag = i < sayi - 1 ? { tip: 'kose', aci: S.acilar[i] } : { tip: 'duvar' };
-    for (const u of [sol, sag]) { u.c = u.tip === 'kose' ? cot(u.aci / 2) : 0; u.pay = u.tip === 'kose' ? koseUcu(p, u.aci) : p.duvarPayi + p.yan; u.yigPay = u.tip === 'kose' ? p.kasaG + 4 : p.duvarPayi + p.yanG; }
+    sol.kap = k.kapSol || 'kucuk'; sag.kap = k.kapSag || 'buyuk';
+    for (const u of [sol, sag]) { u.c = u.tip === 'kose' ? cot(u.aci / 2) : 0; u.pay = u.tip === 'kose' ? koseUcu(p, u.aci, u.kap) : p.duvarPayi + p.yan; u.yigPay = u.tip === 'kose' ? p.kasaG + 4 : p.duvarPayi + p.yanG; }
     // Hangi kanat hangi yana toplanır; sabit kanadın arkasında kalan da açılamaz
     const kn = Array.from({ length: n }, (_, j) => ({ no: j, kod: ad + (j + 1), yigin: null, sira: 0, sabit: k.sabit.includes(j) || kombi.has(ad + (j + 1)), kombi: kombi.has(ad + (j + 1)) }));
     const solN = k.yon === 'sol' ? n : k.yon === 'iki' ? Math.min(n, Math.max(0, k.solN)) : 0, tikali = [];
@@ -71,6 +72,10 @@
       const g = Math.max(...k.kanatlar.map(q => q.cam)); if (g > p.maxEn) uyari.push(`${k.ad} kolunda cam ${g} mm; en geniş kanat sınırı ${p.maxEn} mm. Kanat sayısını artırın.`);
       if (i && kollar[i - 1].kanatlar.some(q => q.yigin === 'sag') && k.kanatlar.some(q => q.yigin === 'sol')) uyari.push(`${kollar[i - 1].ad} ve ${k.ad} aynı köşede toplanıyor; kanatlar çakışır. Birinin yönünü değiştirin.`);
     });
+    S.acilar.slice(0, N - 1).forEach((aci, i) => { // iki bazanın uçları köşede birbirine giriyor mu
+      const r = aci * Math.PI / 180, o = p.kasaG / 2 * cot(aci / 2), w = p.bazaG / 2, u1 = kollar[i].sag.pay - o, u2 = kollar[i + 1].sol.pay - o, b = (x, y) => x * Math.cos(r) + w * Math.sin(r) > y + .5;
+      if (b(u1, u2) && b(u2, u1)) uyari.push(`${kollar[i].ad}–${kollar[i + 1].ad} köşesinde iki baza birbirine değiyor; bir tarafa küçük kapak seçin.`);
+    });
     const camlar = kollar.flatMap(k => k.kanatlar.map(q => {
       const m2 = q.cam * camH / 1e6, dl = delikler.filter(d => d.kanat === q.kod), bosluk = dl.reduce((t, d) => t + Math.PI * d.cap * d.cap / 4e6, 0);
       return { kod: q.kod, g: q.cam, y: camH, m2, kg: (m2 - bosluk) * (p.cam - p.bosluk) * CAM_KG, delikler: dl };
@@ -97,13 +102,15 @@
     /* Aksesuar */
     const adet = hep.length, oynar = hep.filter(q => q.yigin).length, mt = mm => Math.ceil(mm / 100) / 10, camTop = hep.reduce((t, q) => t + q.cam, 0), rayTop = kollar.reduce((t, k) => t + k.ray, 0), Ltop = kollar.reduce((t, k) => t + k.L, 0);
     const vida = kollar.reduce((t, k) => t + Math.ceil(k.ray / p.vidaAra) + 1, 0), ilkler = yigin.map(y => y.ilk.kod).join(', '), A = [], e = (ad, m, b, n) => { if (m > 0) A.push({ ad, miktar: yuv(m * takim), birim: b, not: n }); };
+    // Köşede her kolun ucu ayrı kapak alır: alt ve üst bazaya birer adet
+    const koseKapak = (ad, uygun) => { for (const [kap, t] of [['kucuk', 'küçük'], ['buyuk', 'büyük']]) { const l = kollar.flatMap(k => [['sol', 'sol ucu'], ['sag', 'sağ ucu']].filter(([y]) => k[y].tip === 'kose' && k[y].kap === kap && uygun(k[y].aci)).map(([, t]) => `${k.ad} ${t}`)); e(`${ad}, ${t}`, 2 * l.length, 'adet', l.length > 8 ? `${l.length} kol ucunda, alt ve üst` : l.join(', ')); } };
     if (p.cita) {
       const sur = oynar - yigin.length;
       e('Kılavuz teker KPO-CMD-1', 2 * sur, 'adet', 'Kayan kanat başına alt ve üst 1'); e('Düz teker KPO-CMK-2', 2 * sur, 'adet', 'Kayan kanat başına alt ve üst 1');
       e('Menteşe takımı KPO-MT-3', yigin.length, 'takım', 'İlk açılan kanat: ' + ilkler); e('Menteşe yatağı KPO-MY-4', 2 * yigin.length, 'adet', 'İlk kanat altı ve üstü');
       e('Kilit takımı KPO-KKT-17', yigin.length, 'takım', ilkler); e('Çıkış yolu kilit takımı KPO-ÇKYT-18', yigin.length, 'takım', 'Toplanma yeri başına 1');
       e('Sabit kanat aparatı KPO-SKAP-12', adet - oynar, 'takım', hep.filter(q => !q.yigin).map(q => q.kod).join(', '));
-      e('Düz baza kapağı KPO-DBK-9', 4 * adet - 4 * acilar.length, 'adet', 'Köşe dışındaki baza uçları'); e('90° baza kapağı KPO-90DBK-11', 4 * a90, 'adet', '90° köşedeki baza uçları'); e('135° baza kapağı KPO-135DBK-14', 4 * a135, 'adet', '135° köşedeki baza uçları'); e('Oval köşe kapağı KPO-OBK-13', 4 * aDiger, 'adet', 'Diğer açılı köşeler');
+      e('Düz baza kapağı KPO-DBK-9', 4 * adet - 4 * acilar.length, 'adet', 'Köşe dışındaki baza uçları'); koseKapak('90° baza kapağı KPO-90DBK-11', a => a === 90); koseKapak('135° baza kapağı KPO-135DBK-14', a => a === 135); koseKapak('Oval köşe kapağı KPO-OBK-13', a => a !== 90 && a !== 135);
       e('Dereceli gönye KPO-DGM-15', 2 * acilar.length, 'adet', 'Alt ve üst kasa köşesi'); e('Yan kasa aparatı KPO-YKA-6', 4, 'adet', 'Yan kasa alt ve üst uçları');
       e('Ara çıta contası KPO-AÇC-20', mt(2 * adet * camH), 'm', 'Kanat yanları'); e('Baza contası KPO-BC-21', mt(4 * camTop), 'm', 'Alt ve üst baza, iki sıra'); e('Cam contası KPO-CC-22', mt(4 * camTop + 4 * adet * camH), 'm', 'Camın dört kenarı, iki yüz');
     } else {
@@ -111,7 +118,7 @@
       e('Şeffaf kanat arası fitil', adet - N, 'adet', `${camH} mm boy, komşu camların arası`); e('Yan kasa kapama fitili', 2, 'adet', `${camH} mm boy, duvar dibi`);
       e('Baza cam sıkma fitili', mt(4 * camTop), 'm', 'Alt ve üst baza, camın iki yüzü'); e('Kasa kıl fitili', mt(4 * rayTop), 'm', 'Alt ve üst kasa, iki sıra');
       e('Alt teker ayağı', p.teker * adet, 'adet', `Kanat başına ${p.teker}, çift rulmanlı`); e('Üst teker ayağı', p.teker * adet, 'adet', `Kanat başına ${p.teker}, çift rulmanlı`);
-      e('Düz baza kapağı', 4 * adet - 4 * acilar.length, 'adet', 'Köşe dışındaki baza uçları'); e('Açılı baza kapağı', 4 * acilar.length, 'adet', 'Köşede birleşen baza uçları'); e('Kilitli açma kolu', yigin.length, 'adet', ilkler);
+      e('Düz baza kapağı', 4 * adet - 4 * acilar.length, 'adet', 'Köşe dışındaki baza uçları'); koseKapak('Köşe baza kapağı', () => true); e('Kilitli açma kolu', yigin.length, 'adet', ilkler);
     }
     e('Kasa vidası ve dübeli', 2 * vida + 8, 'adet', `En çok ${p.vidaAra} mm arayla; yan kasalarda 4’er adet`); e('Dış cephe silikonu', mt(4 * Ltop + 4 * S.h), 'm', 'Kasa çevresi, iç ve dış hat');
     delikler.forEach(d => d.tur === 'menfez' ? e('Cam menfezi', 1, 'adet', `${d.kanat}, Ø ${d.cap} mm deliğe uygun`) : e('Baca geçiş contası', 1, 'adet', `${d.kanat}, Ø ${d.cap} mm deliğe uygun, ısıya dayanıklı`));

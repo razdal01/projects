@@ -89,7 +89,7 @@ textarea{font:400 16px/1.4 Barlow,sans-serif;width:100%;min-height:84px;padding:
 .ara{fill:#14171a;stroke:#fff;stroke-width:.6}.citad{fill:#c9cfd1;stroke:#fff;stroke-width:1}.yon{fill:none;stroke:#fff;stroke-width:1.6}.sayfa .yon{stroke:#22272a}
 .sayfa .pln svg{max-height:90mm}.sayfa .grn{break-inside:avoid;margin-bottom:4mm}.sayfa .cok svg{max-height:74mm!important}.sayfa th.s{white-space:nowrap}.sayfa .aks td:first-child{min-width:54mm}.sayfa .grn svg{max-height:116mm}.sayfa .kisa img{height:41mm}.sayfa p{max-width:none}.sayfa .orta td{font-size:14.5px;padding-block:5px}.sayfa .aks td{font-size:13px;padding-block:4px}.sayfa .kucuk td{font-size:12px;padding-block:2.5px;line-height:1.3}
 .sekiller{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}main .band:not(.kor) .sekiller button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.kolk{border:1px solid var(--cizgi);border-radius:4px;padding:6px 16px 14px;margin:0 0 14px}.kolk legend{font:600 20px "Barlow Semi Condensed",sans-serif;padding:0 6px;margin-left:-6px}.aci{max-width:270px;margin:0 0 14px 17px}
+.kolk{border:1px solid var(--cizgi);border-radius:4px;padding:6px 16px 14px;margin:0 0 14px}.kolk legend{font:600 20px "Barlow Semi Condensed",sans-serif;padding:0 6px;margin-left:-6px}.aci{margin:0 17px 14px}
 .knt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 14px;margin-bottom:12px}#kollar details{margin-top:12px}button:disabled{opacity:.45;cursor:default}
 .isler{list-style:none;margin:14px 0 0;padding:0}.isler li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--cizgi)}.isler span{flex:1;overflow-wrap:anywhere}td small{display:block;color:var(--soluk);font-weight:400}
 .sira{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.sira label.a{flex:1 1 220px;max-width:360px}label.a input[type=color]{padding:4px;cursor:pointer}.sayfa .dcl{gap:8mm}.sayfa .dc{flex:0 0 36mm}.sayfa .scroll{overflow:visible}.sayfa figcaption p{color:#525a5e}.sayfa thead{display:table-header-group}
@@ -132,14 +132,17 @@ textarea{font:400 16px/1.4 Barlow,sans-serif;width:100%;min-height:84px;padding:
 <div class="dug"><button type="button" id="ekle-menfez">Menfez deliği ekle</button><button type="button" id="ekle-kombi">Kombi deliği ekle</button></div>
 <p id="uyari" role="status"></p>
 <h3 style="margin-top:26px">Seri, renk ve cam</h3>
-<div class="sira" style="margin-top:12px"><label class="a" for="seri">Profil serisi<select id="seri"></select></label><button type="button" id="seri-sil" hidden>Bu seriyi sil</button></div><p class="notc" id="seri-ac"></p>
+<div class="sira" style="margin-top:12px"><label class="a" for="seri">Profil serisi<select id="seri"></select></label><button type="button" id="seri-guncelle" disabled>Değişiklikleri bu seriye kaydet</button><button type="button" id="seri-sil" hidden>Bu seriyi sil</button></div>
+<p class="notc" id="seri-fark" hidden>Bu işteki değerler serinin kayıtlı değerlerinden farklı. Kaydetmezseniz yalnız bu işte geçerli kalır.</p>
+<p id="seri-durum" class="notc" role="status"></p>
+<p class="notc" id="seri-ac"></p>
 <div class="alanlar" id="b-urun" style="margin-top:14px"></div><div class="alanlar" id="cama" style="margin-top:14px"></div>
+<details><summary>Serinin payları ve ölçüleri (mm)</summary>
+<p style="margin-bottom:14px">Buradaki her değeri değiştirebilirsiniz; boylar ve çizimler hemen yenilenir. Seride kalıcı olsun isterseniz yukarıdaki “Değişiklikleri bu seriye kaydet” düğmesine basın.</p>
+<div class="alanlar" id="pay"></div><div class="sira" style="margin-top:18px"><label class="a" for="seri-ad">Seri adı<input id="seri-ad" maxlength="60"></label><button type="button" id="seri-kaydet">Yeni seri olarak kaydet</button><button type="button" id="seri-adla" hidden>Seçili serinin adını değiştir</button></div></details>
 <details id="is-bolum"><summary>Kayıtlı işler</summary><div class="sira"><label class="a" for="is-ad">İşin adı<input id="is-ad" maxlength="60" placeholder="örneğin müşteri adı"></label><button type="button" id="is-kaydet">Bu işi kaydet</button><button type="button" id="is-indir">İş dosyası indir</button><label class="dosya" for="is-dosya">İş dosyası aç<input type="file" id="is-dosya" accept=".json,application/json"></label></div><p id="is-durum" class="notc" role="status"></p><ul class="isler" id="isler"></ul><p class="notc">İşler yalnız bu tarayıcıda durur. Başka bilgisayara taşımak için iş dosyasını indirin.</p></details>
 <details><summary>Firma ve müşteri bilgileri</summary><div class="alanlar" id="b-kisi"></div></details>
 <details><summary>Fiyat</summary><p style="margin-bottom:14px">m² fiyatı ve ek kalemler boşsa çıktıda fiyat görünmez.</p><div class="alanlar" id="b-fiyat"></div></details>
-<details><summary>Profil payları, kesim ve stok (mm)</summary>
-<p style="margin-bottom:14px">Kendi tedarikçinizin paylarını yazınca bütün boylar ve çizimler yenilenir. Yazdığınız payları yeni bir seri adıyla saklayabilirsiniz.</p>
-<div class="alanlar" id="pay"></div><div class="sira" style="margin-top:18px"><label class="a" for="seri-ad">Yeni seri adı<input id="seri-ad" maxlength="60"></label><button type="button" id="seri-kaydet">Seriyi kaydet</button></div><p id="seri-durum" class="notc" role="status"></p></details>
 <div class="dug"><button type="button" id="geri" disabled>Geri al</button><button type="button" id="sifirla">İlk ölçülere dön</button></div>
 </form></div></section>
 
