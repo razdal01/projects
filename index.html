@@ -99,7 +99,7 @@ textarea{font:400 16px/1.4 Barlow,sans-serif;width:100%;min-height:84px;padding:
 @media(max-width:900px){.iki{grid-template-columns:minmax(0,1fr)}.cizimler{grid-template-columns:minmax(0,1fr)}figure.y,figure.g{grid-column:1/-1}}
 @media(max-width:600px){.ozet{grid-template-columns:repeat(2,minmax(0,1fr))}.kontrol{columns:1}table{font-size:14px}th,td{padding-right:7px}#sahne{height:62vh;min-height:400px}.stack td.boy{font-size:inherit}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--cizgi)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soluk);font-weight:400;font-size:14px}}
 .dosya{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border:1px solid var(--soluk);border-radius:4px;font-weight:500;cursor:pointer}.dosya:hover{background:var(--alan)}.dosya input{position:absolute;inset:0;opacity:0;cursor:pointer}.dosya:focus-within{outline:3px solid #ff8f7c;outline-offset:2px}
-dialog{width:min(460px,calc(100vw - 32px));padding:24px;border:1px solid var(--cizgi);border-radius:4px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}dialog h2{font-size:26px;overflow-wrap:anywhere}dialog p{margin-top:12px;overflow-wrap:anywhere}dialog .dug{justify-content:flex-end;margin-top:22px}dialog button{border-color:var(--soluk)}dialog button:hover{background:var(--alan)}#onay-evet{background:#b52610;border-color:#b52610;color:#fff;font-weight:600}#onay-evet:hover{background:#96200d}@media print{dialog{display:none!important}}
+dialog{width:min(460px,calc(100vw - 32px));padding:24px;border:1px solid var(--cizgi);border-radius:4px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}dialog h2{font-size:26px;overflow-wrap:anywhere}dialog p{margin-top:12px;overflow-wrap:anywhere}dialog .dug{justify-content:flex-end;margin-top:22px}dialog button{border-color:var(--soluk)}dialog button:hover{background:var(--alan)}#onay-evet{background:#b52610;border-color:#b52610;color:#fff;font-weight:600}#onay-evet:hover{background:#96200d}#gunluk{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}#gunluk form{margin-top:18px}#gunluk label.a{max-width:none;flex:1 1 260px}.g-ust{display:flex;gap:16px;justify-content:space-between;align-items:center}dialog#gunluk .dug{justify-content:flex-start}#gunluk [aria-pressed=true]{background:var(--ink);color:var(--bg)}#g-liste h3{margin-top:26px;padding-bottom:8px;border-bottom:3px solid var(--ink)}.gs{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--cizgi)}.gs p{margin:0;max-width:none}.gs button{align-self:start}.gs time{color:var(--soluk);font-variant-numeric:tabular-nums}.gs .gc{color:var(--vurgu)}.gs .gi{color:var(--soluk);font-size:15px}@media print{dialog{display:none!important}}
 </style>
 </head>
 <body>
@@ -113,6 +113,7 @@ dialog{width:min(460px,calc(100vw - 32px));padding:24px;border:1px solid var(--c
 <label class="sec" for="olcu"><input type="checkbox" id="olcu" checked>Ölçüler</label>
 <label class="sec" for="patlat"><input type="checkbox" id="patlat">Parçalara ayır</label>
 <a class="dugme" href="#cikti-al">Çıktı al</a>
+<button type="button" id="g-ac">Değişiklik notları</button>
 <button type="button" id="resim">Görüntüyü indir</button>
 </div></div>
 
@@ -193,6 +194,11 @@ dialog{width:min(460px,calc(100vw - 32px));padding:24px;border:1px solid var(--c
 <p style="margin-top:14px;color:#ccd1d2">Kapı, zemin, eşya, manzara, menfez ve boru biçimleri temsilidir. İçten görünüşte arka duvarlar, balkonun tamamı görünsün diye kaldırıldı.</p>
 </div></section>
 </main>
+<dialog id="gunluk" aria-labelledby="g-baslik"><div class="g-ust"><h2 id="g-baslik">Değişiklik notları</h2><button type="button" id="g-kapat">Kapat</button></div>
+<p>Değiştirdiğiniz her ölçü ve ayar eski ve yeni değeriyle buraya kendiliğinden yazılır. Notlar bu bilgisayarda, bu tarayıcıda durur; en yeni 2000 not saklanır.</p>
+<form id="g-form" class="sira" autocomplete="off"><label class="a" for="g-not">Kendi notunuz<input id="g-not" maxlength="500" placeholder="örneğin payı neden değiştirdiğiniz"></label><button type="submit">Notu ekle</button></form>
+<div class="dug" id="g-suz" role="group" aria-label="Notları süz"></div><div id="g-liste"></div>
+<p id="g-durum" role="status"></p><div class="dug"><button type="button" id="g-indir">Notları indir</button><button type="button" id="g-sil">Bütün notları sil</button></div></dialog>
 <dialog id="onay" aria-labelledby="onay-baslik" aria-describedby="onay-metin"><h2 id="onay-baslik"></h2><p id="onay-metin"></p><div class="dug"><button type="button" id="onay-hayir">Vazgeç</button><button type="button" id="onay-evet"></button></div></dialog>
 <script src="vendor/three.min.js"></script>
 <script src="seriler.js"></script>
@@ -200,6 +206,7 @@ dialog{width:min(460px,calc(100vw - 32px));padding:24px;border:1px solid var(--c
 <script src="cizim.js"></script>
 <script src="sahne.js"></script>
 <script src="cikti.js"></script>
+<script src="gunluk.js"></script>
 <script src="uygulama.js"></script>
 </body>
 </html>

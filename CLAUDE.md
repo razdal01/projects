@@ -4,7 +4,7 @@ Yapıyı README.md anlatır. Kullanıcıya Türkçe, kısa ve sade yaz.
 
 ## Değişiklik notları (her değişiklikte zorunlu)
 
-Programda yapılan her değişikliği `programlar/degisiklikler.html` içindeki `NOT` listesinin en üstüne, müşterinin anlayacağı dille yaz. Cam ölçüsü değiştiyse `olcu` alanına eski ve yeni değeri yaz, üstteki özet paragrafı ve çizimi güncelle. Açık işler `BEKLEYEN` listesindedir. Dosya elle yazılır, `derle.js` ona dokunmaz; zip'e üç dosya da girer. Sonra https://claude.ai/artifact/Hthgw186aXAdsXSsumvFKM adresindeki sayfayı da güncelle.
+Programda yapılan her değişikliği `programlar/degisiklikler.html` içindeki `NOT` listesinin en üstüne, müşterinin anlayacağı dille yaz. Cam ölçüsü değiştiyse `olcu` alanına eski ve yeni değeri yaz, üstteki özet paragrafı ve çizimi güncelle. Açık işler `BEKLEYEN` listesindedir. Kullanıcının programda değiştirdikleri ayrıdır, `gunluk.js` ile kendiliğinden tutulur; yeni bir ayar eklersen onun `fark` listesine de girdiğini denetle. Bu dosya elle yazılır, `derle.js` ona dokunmaz; zip'e üç dosya da girer. Sonra https://claude.ai/artifact/Hthgw186aXAdsXSsumvFKM adresindeki sayfayı da güncelle.
 
 ## Ertelenen iş: Windows programı
 

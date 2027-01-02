@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cam balkon değişiklik notları</title>
-<meta name="claude:search" content="Gold ve Orion cam balkon programlarında yapılan değişikliklerin tarihli listesi: eklenen özellikler, düzeltilen hatalar, cam ölçüsünü değiştiren kararlar ve bekleyen işler. Kişi türe göre süzer ya da yazdırır. Koyu gri başlık, köşe ölçüsü çizimi. Sürüm notları, değişiklik günlüğü.">
+<meta name="claude:search" content="Gold ve Orion cam balkon programlarında yapılan değişikliklerin tarihli listesi: eklenen özellikler, düzeltilen hatalar, cam ölçüsünü değiştiren kararlar, bekleyen işler ve kullanıcının programda değiştirdiği ayarlar. Kişi türe göre süzer ya da yazdırır. Koyu gri başlık, köşe ölçüsü çizimi. Sürüm notları, değişiklik günlüğü.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1d2022);--ink:light-dark(#22272a,#eef0ef);--soluk:light-dark(#5a6266,#aab1b3);--cizgi:light-dark(#d5d8d9,#43494c);--alan:light-dark(#f1f1ef,#292d2f);--vurgu:light-dark(#c92f17,#ff7d68)}
@@ -28,7 +28,7 @@ button:hover{background:var(--alan)}button[aria-pressed=true]{background:var(--i
 .gun{display:grid;grid-template-columns:170px minmax(0,1fr);gap:8px 32px;margin-top:36px;border-top:3px solid var(--ink);padding-top:14px}
 .gun>h3{font-size:24px}
 article{padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid var(--cizgi)}article:last-child{border:0;margin:0}
-.tur{color:var(--soluk);font-size:15px}.olcu{color:var(--vurgu);font-weight:600}
+.gs{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--cizgi);overflow-wrap:anywhere;break-inside:avoid}.gs time{color:var(--soluk);font-variant-numeric:tabular-nums}.bos{margin-top:18px;font-weight:500}[hidden]{display:none!important}.tur{color:var(--soluk);font-size:15px}.olcu{color:var(--vurgu);font-weight:600}
 @media(max-width:760px){header .ic,.gun{grid-template-columns:minmax(0,1fr)}header svg{max-width:360px}}
 @media print{:root{color-scheme:light!important}.suz{display:none}.band{padding:12px 0}header{background:none;color:#000}header p,header b{color:#000}header svg{background:#383e42;print-color-adjust:exact;-webkit-print-color-adjust:exact}article{break-inside:avoid}@page{size:A4;margin:14mm}}
 </style>
@@ -48,7 +48,10 @@ article{padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid var(--ciz
 <text x="128" y="150">Sol kol: büyük kapak,</text><text x="128" y="169">köşeyi kapatır</text><text x="128" y="203">Sağ kol: küçük kapak,</text><text x="128" y="222">büyüğe dayanır</text>
 </svg></div></header>
 <section class="band bekle"><div class="ic"><h2>Bekleyen işler</h2><div id="bekleyen"></div></div></section>
-<main class="band"><div class="ic"><h2>Yapılan değişiklikler</h2><div class="suz" id="suz" role="group" aria-label="Değişiklikleri süz"></div><div id="liste" aria-live="polite"></div></div></main>
+<section class="band" id="sizin"><div class="ic"><h2>Sizin değiştirdikleriniz</h2>
+<p style="margin-top:12px">Programda değiştirdiğiniz her ölçü ve ayar, eski ve yeni değeriyle. Bu sayfa programlarla aynı klasörde, aynı tarayıcıda açılınca dolar.</p>
+<div class="suz" id="psuz" role="group" aria-label="Programa göre süz"></div><div id="benim"></div></div></section>
+<main class="band"><div class="ic"><h2>Programa yapılan değişiklikler</h2><div class="suz" id="suz" role="group" aria-label="Değişiklikleri süz"></div><div id="liste" aria-live="polite"></div></div></main>
 <script>
 {
 /* Yeni değişiklik: NOT listesinin en üstüne ekle. olcu: cam ölçüsü değiştiyse eski ve yeni değer. */
@@ -58,6 +61,7 @@ const BEKLEYEN = [
   ['İndirme düğmeleri', 'claude.ai bağlantısındaki indirme düğmeleri gerçek hesapta denenmedi. Bilgisayardaki dosyada indirme ve yazdırma çalışıyor.']
 ];
 const NOT = [
+  { gun: '2 Ocak 2027', tur: 'Yeni', ad: 'Programda değiştirdikleriniz kendiliğinden not ediliyor', m: ['Her ölçü ve ayar değişikliği tarihi, saati, eski ve yeni değeriyle yazılıyor. Cam ölçüsü değiştiyse o da yazıyor.', 'Programın üst çubuğundaki “Değişiklik notları” düğmesiyle açılıyor; oraya kendi notunuzu da ekleyebiliyorsunuz.', 'Telefon ve adreslerin içeriği yazılmıyor, yalnız değiştiği yazılıyor.'] },
   { gun: '2 Ocak 2027', tur: 'Yeni', ad: 'Değişiklik notları sayfası', m: ['Yapılan her değişiklik bu sayfaya yazılıyor.'] },
   { gun: '2 Ocak 2027', tur: 'Yeni', ad: 'Kapak payları kolların üstünde, cm olarak ayarlanıyor', m: ['Küçük kapak 2,5 cm, büyük kapak 1,5 cm geliyor; ikisi de değiştirilebilir ve seriye kaydedilebilir.', '90° köşede kapaklar farklıysa büyük kapak köşeyi kapatır, küçük kapak ona dayanır. Köşe çizimi ve 3B görüntü böyle çiziliyor.', 'Her köşenin altında kasanın dış köşesinden cama kalan ölçü yazıyor.'] },
   { gun: '2 Ocak 2027', tur: 'Yeni', ad: '“Emin misiniz?” uyarısı', m: ['İlk ölçülere ve fabrika ayarına dönerken, seri ya da iş silerken soruluyor.', 'Girilen ölçüleri silecek şekil değişikliğinde, kaydedilmemiş seri ya da iş kapanırken ve aynı adlı işin üzerine yazarken de soruluyor.', '“Geri al” düğmesi sormadan çalışır.'] },
@@ -83,6 +87,19 @@ const ciz = s => {
 $('bekleyen').innerHTML = BEKLEYEN.map(([a, m]) => `<div><h3>${a}</h3><p>${m}</p></div>`).join('');
 $('suz').onclick = e => { const b = e.target.closest('button'); if (b) { ciz(+b.id.slice(4)); $(b.id).focus(); } };
 ciz(0);
+
+/* Programların bu tarayıcıda tuttuğu notlar; kullanıcı metni olduğu için hepsi kaçırılır */
+const kac = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const al = k => { try { const v = JSON.parse(localStorage.getItem(k))?.v; return Array.isArray(v) ? v.filter(x => x && typeof x.t === 'number' && typeof x.ad === 'string') : []; } catch { return []; } };
+const gun = t => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }), saat = t => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+const ok = (e, y) => `${kac(e)} <span aria-label="yerine">→</span> <b>${kac(y)}</b>`; let psec = 'Hepsi';
+const benim = () => {
+  const H = [['Gold', 'cam-balkon-v1-gunluk'], ['Orion', 'cam-balkon-orion-v1-gunluk']].flatMap(([p, k]) => al(k).map((x, i) => ({ ...x, p, i }))).sort((a, b) => b.t - a.t || b.i - a.i), L = H.filter(x => psec === 'Hepsi' || x.p === psec);
+  $('psuz').hidden = !H.length; $('psuz').innerHTML = ['Hepsi', 'Gold', 'Orion'].map(a => `<button type="button" id="psuz-${a}" data-p="${a}" aria-pressed="${a === psec}">${a} (${H.filter(x => a === 'Hepsi' || x.p === a).length})</button>`).join('');
+  $('benim').innerHTML = L.length ? [...new Set(L.map(x => gun(x.t)))].map(g => `<section class="gun"><h3>${g}</h3><div>${L.filter(x => gun(x.t) === g).map(x => `<div class="gs"><time>${saat(x.t)}</time><div><p><strong>${kac(x.ad)}</strong>${x.not ? `<br>${kac(x.not)}` : x.gizli ? ' değişti' : x.e !== undefined ? `: ${ok(x.e, x.y)}` : x.y ? `: ${kac(x.y)}` : ''}</p>${x.cam ? `<p class="olcu">Cam ölçüsü: ${ok(x.cam[0], x.cam[1])}</p>` : ''}<p class="tur">${x.p}${x.is ? `, iş: ${kac(x.is)}` : ''}</p></div></div>`).join('')}</div></section>`).join('') : `<p class="bos">${H.length ? 'Bu programda not yok.' : 'Burada henüz not yok. Programdaki “Değişiklik notları” düğmesi de aynı notları gösterir.'}</p>`;
+};
+$('psuz').onclick = e => { const a = e.target.dataset.p; if (a) { psec = a; benim(); $('psuz-' + a).focus(); } };
+addEventListener('storage', benim); addEventListener('focus', benim); benim();
 }
 </script>
 </body>

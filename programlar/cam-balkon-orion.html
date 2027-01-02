@@ -99,7 +99,7 @@ textarea{font:400 16px/1.4 Barlow,sans-serif;width:100%;min-height:84px;padding:
 @media(max-width:900px){.iki{grid-template-columns:minmax(0,1fr)}.cizimler{grid-template-columns:minmax(0,1fr)}figure.y,figure.g{grid-column:1/-1}}
 @media(max-width:600px){.ozet{grid-template-columns:repeat(2,minmax(0,1fr))}.kontrol{columns:1}table{font-size:14px}th,td{padding-right:7px}#sahne{height:62vh;min-height:400px}.stack td.boy{font-size:inherit}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--cizgi)}.stack td{display:flow-root;border:0;padding:3px 0 3px 8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soluk);font-weight:400;font-size:14px}}
 .dosya{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border:1px solid var(--soluk);border-radius:4px;font-weight:500;cursor:pointer}.dosya:hover{background:var(--alan)}.dosya input{position:absolute;inset:0;opacity:0;cursor:pointer}.dosya:focus-within{outline:3px solid #ff8f7c;outline-offset:2px}
-dialog{width:min(460px,calc(100vw - 32px));padding:24px;border:1px solid var(--cizgi);border-radius:4px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}dialog h2{font-size:26px;overflow-wrap:anywhere}dialog p{margin-top:12px;overflow-wrap:anywhere}dialog .dug{justify-content:flex-end;margin-top:22px}dialog button{border-color:var(--soluk)}dialog button:hover{background:var(--alan)}#onay-evet{background:#b52610;border-color:#b52610;color:#fff;font-weight:600}#onay-evet:hover{background:#96200d}@media print{dialog{display:none!important}}
+dialog{width:min(460px,calc(100vw - 32px));padding:24px;border:1px solid var(--cizgi);border-radius:4px;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0009}dialog h2{font-size:26px;overflow-wrap:anywhere}dialog p{margin-top:12px;overflow-wrap:anywhere}dialog .dug{justify-content:flex-end;margin-top:22px}dialog button{border-color:var(--soluk)}dialog button:hover{background:var(--alan)}#onay-evet{background:#b52610;border-color:#b52610;color:#fff;font-weight:600}#onay-evet:hover{background:#96200d}#gunluk{width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}#gunluk form{margin-top:18px}#gunluk label.a{max-width:none;flex:1 1 260px}.g-ust{display:flex;gap:16px;justify-content:space-between;align-items:center}dialog#gunluk .dug{justify-content:flex-start}#gunluk [aria-pressed=true]{background:var(--ink);color:var(--bg)}#g-liste h3{margin-top:26px;padding-bottom:8px;border-bottom:3px solid var(--ink)}.gs{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 14px;padding:12px 0;border-bottom:1px solid var(--cizgi)}.gs p{margin:0;max-width:none}.gs button{align-self:start}.gs time{color:var(--soluk);font-variant-numeric:tabular-nums}.gs .gc{color:var(--vurgu)}.gs .gi{color:var(--soluk);font-size:15px}@media print{dialog{display:none!important}}
 [data-program=orion]{--kor:#1f3340;--kor2:#152630;--vurgu:light-dark(#b34a00,#ffa35c)}[data-program=orion] header{border-top:6px solid #f07d1a}[data-program=orion] main .kumanda{accent-color:#f07d1a}
 </style>
 </head>
@@ -114,6 +114,7 @@ dialog{width:min(460px,calc(100vw - 32px));padding:24px;border:1px solid var(--c
 <label class="sec" for="olcu"><input type="checkbox" id="olcu" checked>Ölçüler</label>
 <label class="sec" for="patlat"><input type="checkbox" id="patlat">Parçalara ayır</label>
 <a class="dugme" href="#cikti-al">Çıktı al</a>
+<button type="button" id="g-ac">Değişiklik notları</button>
 <button type="button" id="resim">Görüntüyü indir</button>
 </div></div>
 
@@ -194,6 +195,11 @@ dialog{width:min(460px,calc(100vw - 32px));padding:24px;border:1px solid var(--c
 <p style="margin-top:14px;color:#ccd1d2">Bu bağımsız bir hesap aracıdır, Kupa’nın resmî programı değildir. Kapı, zemin, eşya, manzara, menfez ve boru biçimleri temsilidir. İçten görünüşte arka duvarlar, balkonun tamamı görünsün diye kaldırıldı.</p>
 </div></section>
 </main>
+<dialog id="gunluk" aria-labelledby="g-baslik"><div class="g-ust"><h2 id="g-baslik">Değişiklik notları</h2><button type="button" id="g-kapat">Kapat</button></div>
+<p>Değiştirdiğiniz her ölçü ve ayar eski ve yeni değeriyle buraya kendiliğinden yazılır. Notlar bu bilgisayarda, bu tarayıcıda durur; en yeni 2000 not saklanır.</p>
+<form id="g-form" class="sira" autocomplete="off"><label class="a" for="g-not">Kendi notunuz<input id="g-not" maxlength="500" placeholder="örneğin payı neden değiştirdiğiniz"></label><button type="submit">Notu ekle</button></form>
+<div class="dug" id="g-suz" role="group" aria-label="Notları süz"></div><div id="g-liste"></div>
+<p id="g-durum" role="status"></p><div class="dug"><button type="button" id="g-indir">Notları indir</button><button type="button" id="g-sil">Bütün notları sil</button></div></dialog>
 <dialog id="onay" aria-labelledby="onay-baslik" aria-describedby="onay-metin"><h2 id="onay-baslik"></h2><p id="onay-metin"></p><div class="dug"><button type="button" id="onay-hayir">Vazgeç</button><button type="button" id="onay-evet"></button></div></dialog>
 <script>window.PROGRAM = "orion"</script>
 <script>
@@ -1120,6 +1126,57 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 </script>
 <script>
+/* Değişiklik notları: iki hâl arasındaki farkı okunur satırlara çevirir ve listeyi çizer. Kaydı uygulama.js tutar. */
+(function (kok) {
+  const sayi = v => v.toLocaleString('tr-TR', { maximumFractionDigits: 2, useGrouping: false }), es = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const ESIT = 'eşit', kisa = v => { v = String(v ?? '').replace(/\s*\n\s*/g, '; ').trim(); return v.length > 120 ? v.slice(0, 119) + '…' : v || 'boş'; };
+  const GIZLI = new Set(['firmaTel', 'firmaAdres', 'musteriTel', 'musteriAdres']); // içeriği değil, yalnız değiştiği yazılır
+  const birim = (k, ad) => /\(cm\)/.test(ad) ? ' cm' : /kg\/m/.test(ad) ? ' kg/m' : /\(kg/.test(ad) ? ' kg' : k === 'teker' ? '' : ' mm';
+
+  /* T: { sayilar: [[anahtar, etiket, , , bölen]], urun, kisi, fiyat, harf, yon, kap, delik } → [{ k, g, ad, e, y }] */
+  function fark(a, b, T) {
+    const L = [], koy = (k, g, ad, e, y) => { if (e !== y) L.push({ k, g, ad, e, y }); }, oku = (d, k) => k in d.p ? d.p[k] : d[k];
+    koy('seri', 'Ayar', 'Profil serisi', kisa(a.bilgi.seri), kisa(b.bilgi.seri));
+    for (const [k, ad, , , bol] of T.sayilar) koy(k, k in b.p ? 'Ayar' : 'Ölçü', ad.replace(/ \((cm|mm|kg\/m)\)$/, ''), sayi(oku(a, k) / bol) + birim(k, ad), sayi(oku(b, k) / bol) + birim(k, ad));
+    koy('takim', 'Ölçü', 'Balkon adedi', sayi(a.takim), sayi(b.takim));
+    const kol = (d, i) => d.kollar.length > 1 ? `${T.harf[i]} kolu, ` : '';
+    if (a.kollar.length !== b.kollar.length) {
+      const oz = d => d.kollar.map((q, i) => `${T.harf[i]} ${sayi(q.L / 10)} cm, ${q.n} cam`).join('; ') + (d.acilar.length ? `; köşe ${d.acilar.map(x => sayi(x) + '°').join(', ')}` : '');
+      koy('sekil', 'Ölçü', 'Balkonun kolları', oz(a), oz(b));
+    } else {
+      b.kollar.forEach((y, i) => {
+        const e = a.kollar[i], on = kol(b, i), al = (k, ad, f) => koy(`k${i}${k}`, 'Ölçü', on + ad, f(e), f(y));
+        al('L', 'boy', q => sayi(q.L / 10) + ' cm'); al('n', 'cam sayısı', q => sayi(q.n)); al('yon', 'açılma', q => T.yon[q.yon]);
+        if (e.yon === 'iki' && y.yon === 'iki' && e.n === y.n) al('solN', 'sola toplanan kanat', q => sayi(q.solN));
+        for (const [u, yan, var_] of [['kapSol', 'sol ucundaki kapak', i > 0], ['kapSag', 'sağ ucundaki kapak', i < b.kollar.length - 1]]) if (var_) al(u, yan, q => T.kap[q[u]][0]);
+        for (let j = 0; j < Math.min(e.n, y.n); j++) { const c = T.harf[i] + (j + 1); koy(`k${i}e${j}`, 'Ölçü', c + ' cam eni', e.en[j] ? sayi(e.en[j]) + ' mm' : ESIT, y.en[j] ? sayi(y.en[j]) + ' mm' : ESIT); koy(`k${i}s${j}`, 'Ölçü', c + ' kanadı', e.sabit.includes(j) ? 'sabit' : 'açılır', y.sabit.includes(j) ? 'sabit' : 'açılır'); }
+      });
+      b.acilar.forEach((y, i) => koy('aci' + i, 'Ölçü', `${T.harf[i]} ile ${T.harf[i + 1]} arası köşe açısı`, sayi(a.acilar[i]) + '°', sayi(y) + '°'));
+    }
+    const del = q => `${q.kanat} camında, Ø${sayi(q.cap)} mm, soldan ${sayi(q.x)}, alttan ${sayi(q.y)} mm`, dad = q => `${T.delik[q.tur].ad} deliği`;
+    if (a.delikler.length === b.delikler.length) b.delikler.forEach((q, i) => koy('delik' + i, 'Ölçü', dad(q), del(a.delikler[i]), del(q)));
+    else {
+      const kalan = [...a.delikler]; for (const q of b.delikler) { const i = kalan.findIndex(x => es(x, q)); if (i < 0) koy('delik' + b.delikler.indexOf(q), 'Ölçü', dad(q), 'yok', del(q)); else kalan.splice(i, 1); }
+      kalan.forEach((q, i) => koy('delsil' + i + Date.now(), 'Ölçü', dad(q), del(q), 'silindi'));
+    }
+    for (const [B, g] of [[T.urun, 'Ayar'], [T.kisi, 'Bilgi'], [T.fiyat, 'Bilgi']]) for (const [k, ad] of B) if (a.bilgi[k] !== b.bilgi[k]) { if (GIZLI.has(k)) L.push({ k, g, ad, gizli: 1, e: kisa(a.bilgi[k]) === 'boş' ? 'boş' : 'dolu', y: 'değişti' }); else koy(k, g, ad.replace(/[;(].*$/, '').trim(), kisa(a.bilgi[k]), kisa(b.bilgi[k])); }
+    return L;
+  }
+  const camOzeti = R => R.kollar.map(k => `${R.kollar.length > 1 ? k.ad + ' ' : ''}${[...new Set(k.kanatlar.map(q => q.cam))].map(sayi).join('/')}`).join(', ') + ` × ${sayi(R.camH)} mm`;
+
+  const kac = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const gun = t => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }), saat = t => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  const ok = (e, y) => `${kac(e)} <span aria-label="yerine">→</span> <b>${kac(y)}</b>`;
+  /* L: en yenisi başta */
+  const ciz = L => { let g = ''; return L.map(x => { const y = gun(x.t), bas = y !== g ? `<h3>${y}</h3>` : ''; g = y;
+    return `${bas}<div class="gs"><time>${saat(x.t)}</time><div><p><strong>${kac(x.ad)}</strong>${x.not ? `<br>${kac(x.not)}` : x.gizli ? ' değişti' : x.e !== undefined ? `: ${ok(x.e, x.y)}` : x.y ? `: ${kac(x.y)}` : ''}</p>${x.cam ? `<p class="gc">Cam ölçüsü: ${ok(...x.cam)}</p>` : ''}${x.is ? `<p class="gi">İş: ${kac(x.is)}</p>` : ''}</div>${x.not ? `<button type="button" data-notsil="${kac(x.id)}" aria-label="Bu notu sil">Sil</button>` : ''}</div>`; }).join(''); };
+  const metin = L => L.map(x => [`${gun(x.t)} ${saat(x.t)}`, x.is || '', x.ad, x.not || (x.gizli ? 'değişti' : x.e !== undefined ? '' : x.y || ''), x.gizli ? '' : x.e || '', x.gizli || x.e === undefined ? '' : x.y, x.cam?.[0] || '', x.cam?.[1] || '']);
+  const api = { fark, camOzeti, ciz, metin };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else kok.Gunluk = api;
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
 {
   /* PROGRAM: 'gold' ya da 'orion'. Her program kendi kaydını tutar, birbirini görmez. */
   const PROGRAM = window.PROGRAM === 'orion' ? 'orion' : 'gold', TEMEL = SERI[PROGRAM], ANAHTAR = PROGRAM === 'gold' ? 'cam-balkon-v1' : 'cam-balkon-orion-v1';
@@ -1187,6 +1244,43 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const kaybolur = () => { const y = gecerli(d); return !es(y, ilk()) && !Object.values(isler.al()).some(o => es(gecerli(o), y)); };
   const isSor = () => kaybolur() ? sor('Ekrandaki iş kapanacak', 'Ekrandaki iş kaydedilmedi. Açacağınız iş onun yerine gelir. Emin misiniz?', 'Evet, aç') : Promise.resolve(true);
 
+  /* Değişiklik notları: her geçerli kayıtta önceki hâlle fark yazılır. Aynı kutuda yazarken ara değerler tek nota birleşir. */
+  const gunluk = kutu('gunluk'), GMAX = 2000, FARK = { sayilar: HEP, urun: B_URUN, kisi: B_KISI, fiyat: B_FIYAT, harf: Hesap.HARF, yon: Hesap.YON, kap: KAP, delik: D };
+  const notAl = () => { const v = gunluk.al().v; return Array.isArray(v) ? v.filter(x => x && typeof x.t === 'number' && typeof x.ad === 'string') : []; };
+  let bek = 0, onceki = null, sessiz = false, olayBek = null, odak = 0, odakId = '', canli = new Map(), sira = 0;
+  document.addEventListener('focusin', e => { if (e.target.id !== odakId || !odakId) { odak++; odakId = e.target.id; } });
+  const isAdi = () => ($('is-ad').value.trim() || d.bilgi.musteri.trim()).slice(0, 60), yeniId = () => `${Date.now()}-${sira++}`;
+  const notKoy = v => { const oldu = gunluk.koy({ v: v.slice(-GMAX) }); $('g-durum').textContent = oldu ? '' : 'Bu tarayıcı kayda izin vermiyor; notlar saklanamıyor.'; gunlukCiz(); return oldu; };
+  const olay = (ad, y) => notKoy([...notAl(), { id: yeniId(), t: Date.now(), g: 'Kayıt', ad, y, is: isAdi() }]);
+  function farkYaz() {
+    const eski = onceki, cam = Gunluk.camOzeti(R); onceki = { d: kopyala(d), cam }; const o = olayBek; olayBek = null;
+    if (!eski || sessiz) { canli.clear(); return; }
+    const F = Gunluk.fark(eski.d, d, FARK); if (!F.length && !o) return;
+    const v = notAl(), t = Date.now(), is = isAdi(); let ilkMi = eski.cam !== cam;
+    const camKoy = (x, once) => { if (once === cam) delete x.cam; else x.cam = [once, cam]; };
+    if (o) { const x = { id: yeniId(), t, g: 'Kayıt', ad: o[0], y: o[1], is }; if (ilkMi) camKoy(x, eski.cam); ilkMi = false; v.push(x); canli.clear(); }
+    for (const f of F) {
+      const c = canli.get(f.k), i = c && !o && c.odak === odak ? v.findIndex(x => x.id === c.id) : -1;
+      if (i >= 0) { const x = v[i]; if (x.e === f.y && !f.gizli) { v.splice(i, 1); canli.delete(f.k); } else { Object.assign(x, { t, y: f.y, is }); if (ilkMi) camKoy(x, c.cam); } ilkMi = false; continue; }
+      const { k, ...q } = f, x = { id: yeniId(), t, ...q, is }; if (ilkMi) camKoy(x, eski.cam); ilkMi = false; v.push(x); canli.set(k, { id: x.id, odak, cam: eski.cam });
+    }
+    notKoy(v);
+  }
+  let gSuz = 'Hepsi';
+  function gunlukCiz() {
+    const v = notAl().reverse(), L = v.filter(x => gSuz === 'Hepsi' || (gSuz === 'Cam ölçüsünü değiştiren' ? x.cam : x.g === gSuz)); $('g-ac').textContent = `Değişiklik notları${v.length ? ` (${v.length})` : ''}`; if (!$('gunluk').open) return;
+    $('g-suz').innerHTML = ['Hepsi', 'Ayar', 'Ölçü', 'Cam ölçüsünü değiştiren', 'Kayıt', 'Bilgi', 'Not'].map(a => `<button type="button" data-suz="${a}" aria-pressed="${a === gSuz}">${a}</button>`).join('');
+    $('g-liste').innerHTML = L.length ? Gunluk.ciz(L) : `<p>${v.length ? 'Bu türde not yok.' : 'Henüz not yok. Bir ölçüyü ya da ayarı değiştirince buraya kendiliğinden yazılır.'}</p>`; $('g-sil').disabled = $('g-indir').disabled = !v.length;
+  }
+  $('g-ac').onclick = () => { if (bek) { clearTimeout(bek); hesapla = false; yaz(); sakla(); } $('gunluk').showModal(); gunlukCiz(); $('gunluk').scrollTop = 0; };
+  $('g-kapat').onclick = () => $('gunluk').close();
+  $('g-suz').onclick = e => { const a = e.target.dataset.suz; if (!a) return; gSuz = a; gunlukCiz(); $('g-suz').querySelector('[aria-pressed=true]').focus(); };
+  $('g-form').onsubmit = e => { e.preventDefault(); const not = $('g-not').value.trim().slice(0, 500); if (!not) { $('g-not').focus(); return; } gSuz = 'Hepsi'; if (notKoy([...notAl(), { id: yeniId(), t: Date.now(), g: 'Not', ad: 'Notunuz', not, is: isAdi() }])) $('g-not').value = ''; };
+  $('g-liste').onclick = async e => { const id = e.target.dataset.notsil; if (!id || !await sor('Bu not silinsin mi?', 'Yazdığınız not geri getirilemez. Emin misiniz?', 'Evet, sil')) return; notKoy(notAl().filter(x => x.id !== id)); };
+  $('g-sil').onclick = async () => { if (await sor('Bütün notlar silinsin mi?', `${PROGRAM === 'gold' ? 'Gold' : 'Orion'} programındaki bütün değişiklik notları silinir ve geri getirilemez. Ölçüleriniz ve ayarlarınız değişmez. Emin misiniz?`, 'Evet, sil')) { canli.clear(); notKoy([]); } };
+  $('g-indir').onclick = () => indir(`cam-balkon-${PROGRAM}-notlar.csv`, new Blob(['\ufeff' + [['Tarih', 'İş', 'Değişen', 'Açıklama', 'Eski', 'Yeni', 'Eski cam ölçüsü', 'Yeni cam ölçüsü'], ...Gunluk.metin(notAl().reverse())].map(s => s.map(v => `"${String(v).replace(/"/g, '""').replace(/^(?=[=+@])/, "'")}"`).join(';')).join('\r\n')], { type: 'text/csv' }), 'g-durum');
+  addEventListener('storage', e => { if (e.key === ANAHTAR + '-gunluk') gunlukCiz(); });
+
   function doldur() {
     HEP.forEach(([k, , , , b]) => { const e = $('g-' + k); e.value = oku(k) / b; e.removeAttribute('aria-invalid'); e.parentElement.hidden = CITA.has(k) && !d.p.cita; }); $('g-teker').parentElement.hidden = !!d.p.cita;
     B.forEach(([k]) => { $('b-' + k).value = d.bilgi[k]; }); ozelRenk(); kolFormu(); delikFormu(); seriFormu();
@@ -1250,7 +1344,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     $('seri-sil').hidden = !Object.hasOwn(o, sec); $('seri-sil').textContent = temel ? 'Fabrika ayarına dön' : 'Bu seriyi sil'; $('seri-adla').hidden = temel || !Object.hasOwn(o, sec);
     $('seri-ac').textContent = !temel ? 'Kendi kaydettiğiniz seri.' : Object.hasOwn(o, sec) ? 'Bu seriyi kendi değerlerinizle değiştirdiniz.' : TEMEL.kaynak; seriIsaret();
   }
-  const seriKoy = (ad, sil) => { const o = seriler.al(); if (sil) delete o[sil]; o[ad] = simdi(); if (!seriler.koy(o)) { seriDurum('Bu tarayıcı kayda izin vermiyor.'); return false; } d.bilgi.seri = ad; seriFormu(); yaz(); sakla(); return true; };
+  const seriKoy = (ad, sil) => { const o = seriler.al(); if (sil) delete o[sil]; o[ad] = simdi(); if (!seriler.koy(o)) { seriDurum('Bu tarayıcı kayda izin vermiyor.'); return false; } d.bilgi.seri = ad; seriFormu(); yaz(); sakla(); olay('Seri kaydedildi', ad); return true; };
   const yeniAd = () => { const ad = $('seri-ad').value.trim().slice(0, 60), t = !ad ? 'Önce kutuya seri adını yazın.' : ad === TEMEL.ad || Object.hasOwn(seriler.al(), ad) ? 'Bu adda bir seri var; başka ad yazın.' : ''; if (t) { seriDurum(t); $('seri-ad').focus(); return ''; } return ad; };
   $('seri').onchange = async e => {
     const ad = e.target.value, q = seriBul(ad), k = seriBul(d.bilgi.seri); if (!q) return;
@@ -1258,11 +1352,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const o = kopyala(d); d.p = gecerliP(q.p); d.bilgi = gecerliBilgi({ ...d.bilgi, ...q.kod, seri: ad }); if (yenile(o)) doldur(); else seriFormu(); seriDurum(''); };
   $('seri-guncelle').onclick = () => { if (bozuk) return; if (seriKoy(d.bilgi.seri)) seriDurum(`“${d.bilgi.seri}” güncellendi. Yeni işler bu değerlerle açılır.`); };
   $('seri-kaydet').onclick = () => { if (bozuk) return; const ad = yeniAd(); if (ad && seriKoy(ad)) { seriDurum(`“${ad}” serisi kaydedildi.`); $('seri-ad').value = ''; } };
-  $('seri-adla').onclick = () => { const eski = d.bilgi.seri, ad = yeniAd(), q = seriBul(eski); if (!ad || !q) return; const o = seriler.al(); delete o[eski]; o[ad] = q; if (!seriler.koy(o)) { seriDurum('Bu tarayıcı kayda izin vermiyor.'); return; } d.bilgi.seri = ad; seriFormu(); yaz(); sakla(); seriDurum(`“${eski}” adı “${ad}” oldu.`); $('seri-ad').value = ''; };
+  $('seri-adla').onclick = () => { const eski = d.bilgi.seri, ad = yeniAd(), q = seriBul(eski); if (!ad || !q) return; const o = seriler.al(); delete o[eski]; o[ad] = q; if (!seriler.koy(o)) { seriDurum('Bu tarayıcı kayda izin vermiyor.'); return; } d.bilgi.seri = ad; seriFormu(); yaz(); sakla(); seriDurum(`“${eski}” adı “${ad}” oldu.`); olay('Serinin adı değişti', `${eski} yerine ${ad}`); $('seri-ad').value = ''; };
   $('seri-sil').onclick = async () => {
     const ad = d.bilgi.seri, temel = ad === TEMEL.ad;
     if (!await (temel ? sor('Fabrika ayarına dönülsün mü?', `“${ad}” serisinde kaydettiğiniz bütün değerler silinir, programın ilk değerleri gelir. Emin misiniz?`, 'Evet, dön') : sor(`“${ad}” silinsin mi?`, 'Kaydettiğiniz seri silinir ve geri getirilemez. Emin misiniz?', 'Evet, sil'))) return;
-    const o = seriler.al(), eski = kopyala(d); delete o[ad]; seriler.koy(o); const q = seriBul(TEMEL.ad); d.p = gecerliP(q.p); Object.assign(d.bilgi, q.kod, { seri: TEMEL.ad }); if (yenile(eski)) doldur(); else seriFormu(); seriDurum(temel ? 'Fabrika ayarlarına dönüldü.' : `“${ad}” silindi.`);
+    const o = seriler.al(), eski = kopyala(d); delete o[ad]; seriler.koy(o); const q = seriBul(TEMEL.ad); d.p = gecerliP(q.p); Object.assign(d.bilgi, q.kod, { seri: TEMEL.ad }); olayBek = [temel ? 'Fabrika ayarına dönüldü' : 'Seri silindi', ad]; if (yenile(eski)) doldur(); else seriFormu(); seriDurum(temel ? 'Fabrika ayarlarına dönüldü.' : `“${ad}” silindi.`);
   };
 
   /* Kayıtlı işler */
@@ -1271,10 +1365,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const ac = o => { d = gecerli(o); if (Hesap.hesapla(S()).hata) { const b = d.bilgi; d = ilk(); d.bilgi = b; } if (Array.isArray(o?.sayfalar)) sayfalar = Cikti.SAYFA.map(q => q[0]).filter(k => o.sayfalar.includes(k)); sayfaSec(); doldur(); yaz(); sakla(); };
   $('is-kaydet').onclick = async () => { const ad = ($('is-ad').value.trim() || d.bilgi.musteri.trim()).slice(0, 60); if (!ad) { durumIs('Önce işe bir ad yazın.'); $('is-ad').focus(); return; } const o = isler.al();
     if (Object.hasOwn(o, ad) && !es(gecerli(o[ad]), gecerli(d)) && !await sor(`“${ad}” değiştirilsin mi?`, 'Bu adda kayıtlı bir iş var. Ekrandaki iş onun yerine yazılır. Emin misiniz?', 'Evet, değiştir')) return;
-    o[ad] = { ...kopyala(d), sayfalar, ozet: `${Cikti.sekil(R)}, ${Cikti.olcu(R)}` }; durumIs(isler.koy(o) ? `“${ad}” kaydedildi.` : 'Bu tarayıcı kayda izin vermiyor; iş dosyası olarak indirin.'); isListe(); };
-  $('isler').onclick = async e => { const { ac: a, issil: s } = e.target.dataset, o = isler.al(); if (a !== undefined) { if (!await isSor()) return; ac(o[a]); $('is-ad').value = a; durumIs(`“${a}” açıldı.`); } else if (s !== undefined) { if (!await sor(`“${s}” silinsin mi?`, 'Kayıtlı iş silinir ve geri getirilemez. Emin misiniz?', 'Evet, sil')) return; delete o[s]; isler.koy(o); isListe(); durumIs(`“${s}” silindi.`); } };
+    o[ad] = { ...kopyala(d), sayfalar, ozet: `${Cikti.sekil(R)}, ${Cikti.olcu(R)}` }; const oldu = isler.koy(o); durumIs(oldu ? `“${ad}” kaydedildi.` : 'Bu tarayıcı kayda izin vermiyor; iş dosyası olarak indirin.'); if (oldu) olay('İş kaydedildi', ad); isListe(); };
+  $('isler').onclick = async e => { const { ac: a, issil: s } = e.target.dataset, o = isler.al(); if (a !== undefined) { if (!await isSor()) return; acSessiz(o[a]); $('is-ad').value = a; olay('İş açıldı', a); durumIs(`“${a}” açıldı.`); } else if (s !== undefined) { if (!await sor(`“${s}” silinsin mi?`, 'Kayıtlı iş silinir ve geri getirilemez. Emin misiniz?', 'Evet, sil')) return; delete o[s]; isler.koy(o); isListe(); olay('Kayıtlı iş silindi', s); durumIs(`“${s}” silindi.`); } };
   $('is-indir').onclick = () => indir(`cam-balkon-${PROGRAM}-is.json`, new Blob([JSON.stringify({ program: PROGRAM, ...d, sayfalar })], { type: 'application/json' }), 'is-durum');
-  $('is-dosya').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const o = JSON.parse(await f.text()); if (!o || !Array.isArray(o.kollar)) throw 0; if (o.program && o.program !== PROGRAM) { durumIs('Bu dosya diğer programa ait; orada açın.'); return; } if (!await isSor()) return; ac(o); durumIs('İş dosyası açıldı.'); } catch { durumIs('Bu dosya bir iş dosyası değil.'); } };
+  $('is-dosya').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const o = JSON.parse(await f.text()); if (!o || !Array.isArray(o.kollar)) throw 0; if (o.program && o.program !== PROGRAM) { durumIs('Bu dosya diğer programa ait; orada açın.'); return; } if (!await isSor()) return; acSessiz(o); $('is-ad').value = ''; olay('İş dosyası açıldı', f.name.slice(0, 80)); durumIs('İş dosyası açıldı.'); } catch { durumIs('Bu dosya bir iş dosyası değil.'); } };
 
   /* Cam delikleri: her satır bir delik, değerler mm */
   const kanatVar = () => d.kollar.flatMap((k, i) => Array.from({ length: k.n }, (_, j) => Hesap.HARF[i] + (j + 1)));
@@ -1329,9 +1423,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const sakla = () => {                                       // hesaplanamayan hâl kaydedilmez; her kayıt bir geri alma adımıdır
     if (bozuk) return; const y = JSON.stringify({ ...d, sayfalar }); if (sonKayit && sonKayit !== y) { gecmis.push(sonKayit); if (gecmis.length > 60) gecmis.shift(); } sonKayit = y; $('geri').disabled = !gecmis.length;
     try { localStorage.setItem(ANAHTAR, y); } catch {}
+    farkYaz();
   };
+  const acSessiz = o => { sessiz = true; try { ac(o); } finally { sessiz = false; } };
   $('geri').onclick = () => { clearTimeout(bek); const y = bozuk ? sonKayit : gecmis.pop(); if (!y) return; sonKayit = null; ac(JSON.parse(y)); $('geri').focus(); };
-  let bek, hesapla = false; const gecik = (tam = true) => { hesapla ||= tam; clearTimeout(bek); bek = setTimeout(() => { const t = hesapla; hesapla = false; if (t) yaz(); else ciktiYaz(); sakla(); }, 180); }; // hızlı geçişte bekleyen hesap kaybolmaz
+  let hesapla = false; const gecik = (tam = true) => { hesapla ||= tam; clearTimeout(bek); bek = setTimeout(() => { const t = hesapla; hesapla = false; bek = 0; if (t) yaz(); else ciktiYaz(); sakla(); }, 180); }; // hızlı geçişte bekleyen hesap kaybolmaz
   $('form').addEventListener('input', e => {
     if (e.target.id.startsWith('b-')) {
       const k = e.target.id.slice(2), ok = e.target.validity.valid; e.target.setAttribute('aria-invalid', !ok); if (!ok) return;
@@ -1359,7 +1455,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   $('form').addEventListener('submit', e => e.preventDefault());
   $('sifirla').onclick = async () => {
     if (!await sor('İlk ölçülere dönülsün mü?', 'Girdiğiniz ölçüler, şekil, delikler, renk ve profil payları ilk hâline döner. Firma, müşteri ve fiyat bilgileri kalır. Emin misiniz?', 'Evet, dön')) return;
-    clearTimeout(bek); const b = d.bilgi; d = ilk(); for (const [k] of [...B_KISI, ...B_FIYAT]) d.bilgi[k] = b[k]; doldur(); yaz(); sakla(); };
+    clearTimeout(bek); const b = d.bilgi; d = ilk(); for (const [k] of [...B_KISI, ...B_FIYAT]) d.bilgi[k] = b[k]; olayBek = ['İlk ölçülere dönüldü']; doldur(); yaz(); sakla(); };
 
   /* 3B kumandalar */
   const GORUNUM = [['ic', 'İçten'], ['dis', 'Dıştan'], ['kose', 'Köşe'], ['ray', 'Sağ uç'], ['ustten', 'Üstten']], gk = document.querySelector('.gorunum');
@@ -1376,7 +1472,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   /* İndirme: claude.ai içinde downloads yeteneği, bağımsız sitede normal indirme */
   let iner; const claudede = !!window.claude?.use;
-  if (claudede) { for (const i of ['resim', 'csv', 'is-indir']) $(i).hidden = true; window.claude.use('downloads').then(d => { iner = d; if (d) for (const i of ['resim', 'csv', 'is-indir']) $(i).hidden = i === 'resim' && !sahne; }).catch(() => {}); }
+  if (claudede) { for (const i of ['resim', 'csv', 'is-indir', 'g-indir']) $(i).hidden = true; window.claude.use('downloads').then(d => { iner = d; if (d) for (const i of ['resim', 'csv', 'is-indir', 'g-indir']) $(i).hidden = i === 'resim' && !sahne; }).catch(() => {}); }
   async function indir(ad, veri, yer = 'durum') {
     try {
       if (claudede) { await iner.save({ filename: ad, data: veri }); return; }
@@ -1410,7 +1506,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   function basla(g) {
     let kayit = g?.durum || (g?.deger && { ...g.deger, delikler: g.delikler, bilgi: g.bilgi, sayfalar: g.sayfalar }); if (!kayit) try { kayit = JSON.parse(localStorage.getItem(ANAHTAR)); } catch {}
-    isListe(); ac(kayit);
+    isListe(); acSessiz(kayit);
     setTimeout(() => {                                         // önce sayfa çizilsin, sonra sahne kurulsun
       try { sahne = Sahne($('sahne')); boya(); sahne.kur(R); sahne.git($('sahne').dataset.g || 'ic', true); fotoCek(); $('bekle').remove(); window.sahne = sahne; }
       catch (h) { console.error(h); sahne = null; $('bekle').textContent = 'Bu tarayıcıda üç boyutlu görünüm açılamadı. Teknik çizimler aşağıda.'; document.querySelector('.zum').hidden = true; $('resim').hidden = true; }
