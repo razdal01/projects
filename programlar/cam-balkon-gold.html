@@ -1282,6 +1282,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   });
   $('delikler').addEventListener('click', e => { const i = e.target.dataset.sil; if (i === undefined) return; d.delikler.splice(i, 1); delikFormu(); yaz(); sakla(); $('ekle-menfez').focus(); });
   $('ekle-menfez').onclick = () => delikEkle('menfez'); $('ekle-kombi').onclick = () => delikEkle('kombi');
+  // Fare tekerleği kutudaki değeri değiştirmesin: kutudan çıkılır, sayfa kaymaya devam eder
+  addEventListener('wheel', () => { const e = document.activeElement; if (e && (e.type === 'number' || e.type === 'date' || e.tagName === 'SELECT')) e.blur(); }, { capture: true, passive: true });
   $('form').addEventListener('submit', e => e.preventDefault());
   $('sifirla').onclick = () => { const b = d.bilgi; d = ilk(); for (const [k] of [...B_KISI, ...B_FIYAT]) d.bilgi[k] = b[k]; doldur(); yaz(); sakla(); };
 
