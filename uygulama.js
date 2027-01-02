@@ -66,7 +66,7 @@
       ${N > 1 ? `<button type="button" data-kolsil="${i}">${h} kolunu sil</button>` : ''}</fieldset>`; }).join('');
     $('kol-ekle').disabled = N >= KOLMAX; for (const [a, v] of [['cephe', N], ['takim', d.takim], ['camsay', d.kollar.reduce((t, k) => t + k.n, 0)]]) if (document.activeElement !== $(a)) { $(a).value = v; $(a).removeAttribute('aria-invalid'); }
   }
-  $('sekil').onclick = e => { const q = Hesap.SEKIL[e.target.dataset.sekil]; if (!q) return; const o = kopyala(d); d.kollar = q.kollar(); d.acilar = [...q.acilar]; if (yenile(o)) { kolFormu(); delikFormu(); $('sekil').querySelector('[aria-pressed=true]')?.focus(); sahne?.git($('sahne').dataset.g || 'dis'); } };
+  $('sekil').onclick = e => { const q = Hesap.SEKIL[e.target.dataset.sekil]; if (!q) return; const o = kopyala(d); d.kollar = q.kollar(); d.acilar = [...q.acilar]; if (yenile(o)) { kolFormu(); delikFormu(); $('sekil').querySelector('[aria-pressed=true]')?.focus(); sahne?.git($('sahne').dataset.g || 'ic'); } };
   for (const [a, mx, ad] of [['cephe', KOLMAX, 'Cephe sayısı'], ['takim', TMAX, 'Balkon adedi']]) $(a).addEventListener('input', e => {
     const v = parseFloat(e.target.value), ok = Number.isInteger(v) && v >= 1 && v <= mx; e.target.setAttribute('aria-invalid', !ok); if (!ok) { $('uyari').textContent = `${ad} 1 ile ${mx} arasında tam sayı olmalı.`; return; }
     if (a === 'takim') d.takim = v; else { Object.assign(d, Hesap.cephe(d.kollar, d.acilar, v)); kolFormu(); delikFormu(); } gecik();
@@ -139,7 +139,7 @@
     $('uyari').textContent = R.uyari.join(' ');
     $('c-gorunus').innerHTML = Cizim.gorunus(R); $('c-plan').innerHTML = Cizim.plan(R); $('c-delik').innerHTML = Cizim.delikli(R); $('c-delik').hidden = !R.delikler.length; $('tasma').textContent = n((p.bazaG - p.cam) / 2); $('c-kesit').innerHTML = Cizim.dusKesit(R);
     document.querySelectorAll('.kose-r').forEach(q => q.remove()); $('kesit-f').insertAdjacentHTML('afterend', Cizim.kose(R).replaceAll('class="y"', 'class="y kose-r"')); $('kose-mad').hidden = N < 2;
-    const kb = document.querySelector('.gorunum [data-g=kose]'); if (kb) { kb.hidden = N < 2; if (N < 2 && kb.getAttribute('aria-pressed') === 'true') sec('dis'); }
+    const kb = document.querySelector('.gorunum [data-g=kose]'); if (kb) { kb.hidden = N < 2; if (N < 2 && kb.getAttribute('aria-pressed') === 'true') sec('ic'); }
     $('t-cam').innerHTML = R.camlar.map(c => `<tr><td>${c.kod}<td class="s"><b>${n(c.g)}</b><td class="s"><b>${n(c.y)}</b><td class="s">${nk(c.m2, 3)}<td class="s">${nk(c.kg, 1)}<td>${c.delikler.map(d => `${d.tur === 'menfez' ? 'Menfez' : 'Kombi'} Ø${n(d.cap)}`).join('<br>') || '–'}</tr>`).join('');
     $('f-cam').innerHTML = `<tr><td colspan="3">${R.adet * R.takim} cam, toplam${R.takim > 1 ? ` (${R.takim} balkon)` : ''}<td class="s">${nk(R.camM2, 2)}<td class="s">${nk(R.kg, 1)}</tr>`;
     const td = (l, v, c = '') => `<td data-l="${l}" class="${c}">${v}`;
@@ -195,7 +195,7 @@
   $('sifirla').onclick = () => { const b = d.bilgi; d = ilk(); for (const [k] of [...B_KISI, ...B_FIYAT]) d.bilgi[k] = b[k]; doldur(); yaz(); sakla(); };
 
   /* 3B kumandalar */
-  const GORUNUM = [['dis', 'Dıştan'], ['ic', 'İçten'], ['kose', 'Köşe'], ['ray', 'Sağ uç'], ['ustten', 'Üstten']], gk = document.querySelector('.gorunum');
+  const GORUNUM = [['ic', 'İçten'], ['dis', 'Dıştan'], ['kose', 'Köşe'], ['ray', 'Sağ uç'], ['ustten', 'Üstten']], gk = document.querySelector('.gorunum');
   gk.innerHTML = GORUNUM.map(([k, a], i) => `<button type="button" data-g="${k}" aria-pressed="${!i}">${a}</button>`).join('');
   const sec = g => { gk.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === g)); $('sahne').dataset.g = g; sahne?.git(g); };
   gk.onclick = e => { const g = e.target.dataset.g; if (g) sec(g); };
@@ -245,7 +245,7 @@
     let kayit = g?.durum || (g?.deger && { ...g.deger, delikler: g.delikler, bilgi: g.bilgi, sayfalar: g.sayfalar }); if (!kayit) try { kayit = JSON.parse(localStorage.getItem(ANAHTAR)); } catch {}
     isListe(); ac(kayit);
     setTimeout(() => {                                         // önce sayfa çizilsin, sonra sahne kurulsun
-      try { sahne = Sahne($('sahne')); boya(); sahne.kur(R); sahne.git('dis', true); fotoCek(); $('bekle').remove(); window.sahne = sahne; }
+      try { sahne = Sahne($('sahne')); boya(); sahne.kur(R); sahne.git($('sahne').dataset.g || 'ic', true); fotoCek(); $('bekle').remove(); window.sahne = sahne; }
       catch (h) { console.error(h); sahne = null; $('bekle').textContent = 'Bu tarayıcıda üç boyutlu görünüm açılamadı. Teknik çizimler aşağıda.'; document.querySelector('.zum').hidden = true; $('resim').hidden = true; }
     }, 30);
   }

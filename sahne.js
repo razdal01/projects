@@ -333,7 +333,7 @@
       kok.traverse(o => o.geometry && o.geometry.dispose()); kok.clear(); bina(); R.kollar.forEach(kolKur);
       const ga = (Y.yon - 19) * DR, gc = Math.max(3.4, Y.cap * .75 + 1.8), gr = 5.8 + Math.max(0, gc - 3.4) * 1.5; gunes.position.set(Y.x + gr * Math.cos(ga), P + 5.4 + gc - 3.4, Y.z + gr * Math.sin(ga)); gunes.target.position.set(Y.x, P + .4, Y.z);
       Object.assign(gunes.shadow.camera, { left: -gc, right: gc, top: gc, bottom: -gc, far: 16 + gr }); gunes.shadow.camera.updateProjectionMatrix();
-      olculer(); yerlestir(); if (gor) { if (gor === 'kose' && R.kollar.length < 2) gor = 'dis'; git(gor, true); }
+      olculer(); yerlestir(); if (gor) { if (gor === 'kose' && R.kollar.length < 2) gor = 'ic'; git(gor, true); }
     }
 
     /* Kamera: küresel konum, görünüm başına sınırlar */
@@ -343,7 +343,7 @@
       dis: () => { const a = Y.yon + (R.kollar.length === 1 ? -20 : R.kollar.length === 2 ? 7 : -14); return { x: Y.x + .15 * Math.cos(Y.yon * DR + Math.PI), y: P + H * .4 + patlat * .16, z: Y.z + .15 * Math.sin(Y.yon * DR + Math.PI), r: Math.max(Y.cap * (R.kollar.length === 2 ? 1.45 : 1.25) + 1.2, H * 1.7 + 1) + patlat * .7, az: a, el: 8, fov: 36, s: [Y.yon - 48, Y.yon + 48, -12, 32, 2, 8], dar: 1.25 }; },
       ic: () => { // hedef en dıştaki nokta; bütün uçlar görüş açısına girene kadar geri çekil
         const a = Y.yon * DR + Math.PI, u = [Math.cos(a), Math.sin(a)], l = G.pt.map(q => [q[0] * M * u[0] + q[1] * M * u[1], q[1] * M * u[0] - q[0] * M * u[1]]), d0 = Math.min(...l.map(q => q[0])), y0 = (Math.min(...l.map(q => q[1])) + Math.max(...l.map(q => q[1]))) / 2;
-        const r = Math.max(...l.map(q => q[0] - d0 + Math.max(H * 1.25, Math.abs(q[1] - y0) * 1.3 + .15))); return { x: d0 * u[0] - y0 * u[1], y: P + H * .47, z: d0 * u[1] + y0 * u[0], r, az: Y.yon + 180, el: Math.min(4, Math.asin(Math.min(1, H * .3 / r)) / DR), fov: 50, s: [Y.yon + 159, Y.yon + 201, -8, 20, .8, 4], dar: 1.05 };
+        const r = Math.max(...l.map(q => q[0] - d0 + Math.max(H * 1.25, Math.abs(q[1] - y0) * 1.3 + .15))); return { x: d0 * u[0] - y0 * u[1], y: P + H * .47 + patlat * .17, z: d0 * u[1] + y0 * u[0], r: r + patlat * .55, az: Y.yon + 180, el: Math.min(4, Math.asin(Math.min(1, H * .3 / r)) / DR), fov: 50, s: [Y.yon + 159, Y.yon + 201, -8, 20, .8, 4], dar: 1.05 };
       },
       kose: () => { const i = Math.floor(R.kollar.length / 2), w = R.acilar[i - 1] / 2, q = dunya(i, 60, 0, 60), a = G.d[i].f / DR + w; return { x: q.x, y: P + .1, z: q.z, r: .62, az: a + 2, el: 27, fov: 40, s: [a - 27, a + 27, 4, 70, .3, 1.6], dar: .8 }; },
       ray: () => { const i = R.kollar.length - 1, q = dunya(i, R.kollar[i].L - 100, 0, 40), a = G.d[i].f / DR + 90; return { x: q.x, y: P + .08, z: q.z, r: .66, az: a + 15, el: 24, fov: 40, s: [a - 30, a + 60, 4, 70, .3, 1.6], dar: .8 }; },
@@ -407,7 +407,7 @@
 
     return {
       kur, git: (ad, hemen) => git(ad, hemen), yakinlas: z => dondur(0, 0, z),
-      aciklik(t) { acik = t; yerlestir(); }, patlat(t) { patlat = t; yerlestir(); if ((t === 0 || t === 1) && gor === 'dis') git(gor); }, olcu(b) { olcuVar = b; iste(); },
+      aciklik(t) { acik = t; yerlestir(); }, patlat(t) { patlat = t; yerlestir(); if ((t === 0 || t === 1) && (gor === 'dis' || gor === 'ic')) git(gor); }, olcu(b) { olcuVar = b; iste(); },
       gorunum(renk, ton, koyuluk, kapakR) { mt.alu.color.set(renk); mt.kapak.color.set(kapakR || '#1b1d1f'); mt.camTon.color.set(ton); mt.camTon.opacity = koyuluk; iste(); },
       /* Çıktı için sabit açıdan, kapalı kanatla fotoğraf; ekrandaki görünümü bozmaz */
       foto(ad, w, h) {
