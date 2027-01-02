@@ -706,6 +706,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const std = o => new THREE.MeshStandardMaterial(o);
     const mt = {
       alu: std({ color: ANTRASIT, metalness: .15, roughness: .5, envMapIntensity: 1 }),
+      dolgu: std({ color: 0xd9d6ce, roughness: .9 }),
       kapak: std({ color: 0x1b1d1f, roughness: .7 }),
       cubuk: std({ color: 0x8d9397, metalness: .5, roughness: .5 }),
       koyu: std({ color: 0x1b1d1f, metalness: 0, roughness: .8 }),
@@ -793,6 +794,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const K = (a, b, z0, z1, m) => kutu(Math.min(x + s * a, x + s * b), y0, z0, Math.max(x + s * a, x + s * b), y1, z1, m, g);
         K(0, .003, 0, w, mt.alu); K(.003, yg, 0, .003, mt.alu); K(.003, yg, w - .003, w, mt.alu); if (p.cita) K(yg - .002, yg, .003, w - .003, mt.alu); else K(yg - .004, yg, o - .012, o + .012, mt.koyu);
       }
+      // Montaj payı dolgusu: kasa ile duvar ve tavan arası
+      const az = R.kollar.length < 3; // çok kolluda duvar kasanın ucuna bitişir
+      if (az && k.r0) kutu(0, P, .002, k.r0 * M, P + H, w - .002, mt.dolgu, g, false); if (az && k.L > k.r1) kutu(k.r1 * M, P, .002, k.L * M, P + H, w - .002, mt.dolgu, g, false);
+      if (p.tavanPayi) ust.push(kutu(k.r0 * M + w * k.sol.c, P + H - p.tavanPayi * M, .004, k.r1 * M - w * k.sag.c, P + H, w - .004, mt.dolgu, g, false));
       for (let x = k.r0 * M + .22; x < k.r1 * M - .1; x += .5) kutu(x, P + .008, -.0006, x + .028, P + .014, .001, mt.koyu, g, false); // su tahliye
 
       const baza = Hesap.bazaKesit(p.bazaG, p.bazaH, p.camGir, p.tip), bh = p.bazaH * M, bg = p.bazaG * M, ch = R.camH * M, kh = R.kanatH * M, ck = p.cam * M, tek = (p.cam - p.bosluk) / (p.bosluk ? 2 : 1) * M, cy = (p.bazaH - p.camGir) * M;
@@ -847,11 +852,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (sigar) {
         const c = G.kutle(W, 2400, 60); altKutle.push(cokgen(c, alt, T, mt.siva)); ust.push(cokgen(c, T, tepe, mt.siva)); kapak.push(cokgen(c, T, T + .002, mt.kesik, false));
         // İçten bakışta kamera yapının içindedir: kütle kalkar, açıklığın iki yanında yalnız cephe duvarı görünür
-        const ek = Math.max(0, Y.cap - 4), yb = 6000 + ek * 1000; // geniş balkonda kamera uzaklaşır, duvar da büyür
+        const ek = Math.max(0, Y.cap - 4), yb = 6000 + ek * 1000, zi = N < 3 ? R.p.kasaG : 0; // geniş balkonda kamera uzaklaşır, duvar da büyür
         const son = N - 1, e = (a, v, t) => [a[0] + v[0] * t, a[1] + v[1] * t];
-        if (N < 3) for (const [q, d, s] of [[G.pt[0], G.d[0], -1], [G.pt[N], G.d[son], 1]]) icDuvar.push(cokgen([e(q, d.n, 120), e(q, d.n, 140), e(e(q, d.n, 140), d.v, s * yb), e(e(q, d.n, 120), d.v, s * yb)], alt - ek, tepe + ek, mt.siva, false));
-        else { const [a, b] = c; const u = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / u, (b[1] - a[1]) / u], m = [-t[1], t[0]]; for (const [q, s] of [[G.pt[0], -1], [G.pt[N], 1]]) icDuvar.push(cokgen([q, e(q, m, 20), e(e(q, m, 20), t, s * yb), e(q, t, s * yb)], alt - ek, tepe + ek, mt.siva, false)); }
-        if (N !== 2 && ek) { const [q, r] = [G.pt[0], G.pt[N]], l = [q, r, e(r, G.d[Math.floor(N / 2)].n, 20), e(q, G.d[Math.floor(N / 2)].n, 20)]; icDuvar.push(cokgen(l, tepe, tepe + ek, mt.siva, false), cokgen(l, alt - ek, -.2, mt.siva, false)); }
+        if (N < 3) for (const [q, d, s] of [[G.pt[0], G.d[0], -1], [G.pt[N], G.d[son], 1]]) icDuvar.push(cokgen([e(q, d.n, -60), e(q, d.n, zi), e(e(q, d.n, zi), d.v, s * yb), e(e(q, d.n, -60), d.v, s * yb)], alt - ek, tepe + ek, mt.siva, false));
+        else { const [a, b] = c; const u = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / u, (b[1] - a[1]) / u], m = [-t[1], t[0]]; for (const [q, s] of [[G.pt[0], -1], [G.pt[N], 1]]) icDuvar.push(cokgen([e(q, m, -12), q, e(q, t, s * yb), e(e(q, m, -12), t, s * yb)], alt - ek, tepe + ek, mt.siva, false)); }
+        if (N !== 2 && ek) { const [q, r] = [G.pt[0], G.pt[N]], w = G.d[Math.floor(N / 2)].n, l = [e(q, w, -60), e(r, w, -60), e(r, w, zi), e(q, w, zi)]; icDuvar.push(cokgen(l, tepe, tepe + ek, mt.siva, false), cokgen(l, alt - ek, -.2, mt.siva, false)); }
         // Balkon kapısı: düzde arkada, L'de sağ duvarda, çok kolluda cephede
         const [q, r] = N === 1 ? [G.arka[0], G.arka[1]] : [G.pt[N], N === 2 ? G.arka[0] : G.pt[0]], L = Math.hypot(r[0] - q[0], r[1] - q[1]) * M, v = [(r[0] - q[0]) * M / L, (r[1] - q[1]) * M / L];
         kapi = yer(q, { f: Math.atan2(v[1], v[0]) }); kok.add(kapi); const en = Math.min(.86, L - .4), x0 = N === 2 ? L - en - .1 : (L - en) / 2, x1 = x0 + en, ky = Math.min(2.12, T - .12);
