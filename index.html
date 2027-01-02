@@ -121,8 +121,8 @@ textarea{font:400 16px/1.4 Barlow,sans-serif;width:100%;min-height:84px;padding:
 <h2>Balkonun şekli ve ölçüleri</h2>
 <div class="sekiller" id="sekil" role="group" aria-label="Balkon şekli"></div>
 <p class="notc" style="margin:0 0 14px">Kollar içeriden bakışta soldan sağa sayılır. Hazır şekil seçince kol ölçüleri o şeklin ilk değerlerine döner; “Geri al” eskisini getirir.</p>
-<div class="alanlar" style="margin-bottom:18px"><label class="a" for="cephe">Cephe (kol) sayısı<input id="cephe" type="number" inputmode="numeric" min="1" max="24" step="1"></label><label class="a" for="takim">Aynı balkondan kaç adet<input id="takim" type="number" inputmode="numeric" min="1" max="999" step="1"></label></div>
-<p class="notc" style="margin:-8px 0 16px">Cephe sayısını değiştirince köşe açıları eşit paylaşılır. Adet girince cam, profil ve fiyat hepsi için toplanır.</p>
+<div class="alanlar" style="margin-bottom:18px"><label class="a" for="cephe">Cephe (kol) sayısı<input id="cephe" type="number" inputmode="numeric" min="1" max="24" step="1"></label><label class="a" for="camsay">Toplam cam sayısı<input id="camsay" type="number" inputmode="numeric" min="1" step="1"></label><label class="a" for="takim">Aynı balkondan kaç adet<input id="takim" type="number" inputmode="numeric" min="1" max="999" step="1"></label></div>
+<p class="notc" style="margin:-8px 0 16px">Cephe sayısını değiştirince köşe açıları eşit paylaşılır. Toplam cam sayısını yazınca camlar kollara boylarına göre dağıtılır; her kolun cam sayısını aşağıda ayrıca değiştirebilirsiniz. Adet girince cam, profil ve fiyat hepsi için toplanır.</p>
 <div id="kollar"></div>
 <div class="dug" style="margin-top:0"><button type="button" id="kol-ekle">Kol ekle</button></div>
 <div class="alanlar" id="ana" style="margin-top:18px"></div>

@@ -131,6 +131,13 @@
     return { kollar: k, acilar: Array(Math.max(0, N - 1)).fill(N > 1 ? Math.max(60, yuv(180 - donus / (N - 1))) : 0) };
   }
 
+  /* Toplam camı kollara dağıt: sıradaki cam hep camı en geniş kalan kola gider, eşitlikte ortadakine */
+  function camDagit(kollar, T, enCok) {
+    const n = kollar.map(() => 1), orta = (kollar.length - 1) / 2;
+    for (let t = kollar.length; t < T; t++) { let s = -1; kollar.forEach((k, i) => { if (n[i] >= enCok) return; const f = s < 0 ? 1 : k.L / n[i] - kollar[s].L / n[s]; if (f > 1e-6 || (f > -1e-6 && Math.abs(i - orta) < Math.abs(s - orta))) s = i; }); if (s < 0) break; n[s]++; }
+    return n;
+  }
+
   /* En uzundan başlayarak stok boylara yerleştir; stoktan uzun parça eklenir. Aynı boylar topluca yerleşir, adet büyüse de hızlı kalır. */
   function stokBoy(parcalar, testere, stok) {
     let boylar = [], ek = 0; const ihtiyac = new Map();
@@ -181,6 +188,6 @@
     if (tip) return { dis: [[0, 0], [o - 7, 0], [o - 7, 11], [o + 7, 11], [o + 7, 0], [g, 0], [g, h], [g - 3.5, h], [g - 3.5, t], [3.5, t], [3.5, h], [0, h]], bos: [dik(1.5, 1.5, o - 8.5, t - 1.5), dik(o + 8.5, 1.5, g - 1.5, t - 1.5)] };
     return { dis: [[0, 0], [g, 0], [g, h], [g - 4, h], [g - 4, t], [4, t], [4, h], [0, h]], bos: [dik(2.5, 2.5, g - 2.5, t - 2.5)] };
   }
-  const api = { DELIK, YON, SEKIL, HARF, kol, cephe, hesapla, geometri, planYon, koseUcu, stokBoy, kasaKesit, bazaKesit };
+  const api = { DELIK, YON, SEKIL, HARF, kol, cephe, camDagit, hesapla, geometri, planYon, koseUcu, stokBoy, kasaKesit, bazaKesit };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else kok.Hesap = api;
 })(typeof self !== 'undefined' ? self : this);

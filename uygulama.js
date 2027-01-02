@@ -60,16 +60,22 @@
     $('sekil').innerHTML = Object.entries(Hesap.SEKIL).map(([k, q]) => `<button type="button" data-sekil="${k}" aria-pressed="${q.acilar.length === N - 1 && q.acilar.every((a, i) => a === d.acilar[i])}">${q.ad}</button>`).join('');
     $('kollar').innerHTML = d.kollar.map((k, i) => { const h = Hesap.HARF[i], num = (a, ad, v, mn, mx, st = 1) => `<label class="a" for="k${i}-${a}">${ad}<input id="k${i}-${a}" data-i="${i}" data-k="${a}" type="number" inputmode="decimal" min="${mn}" max="${mx}" step="${st}" value="${v}"></label>`;
       return `${i ? `<label class="a aci" for="k${i}-aci">${Hesap.HARF[i - 1]} ile ${h} arası köşe açısı (°)<input id="k${i}-aci" data-i="${i}" data-k="aci" type="number" inputmode="decimal" min="60" max="179" step="any" value="${d.acilar[i - 1]}"></label>` : ''}
-      <fieldset class="kolk"><legend>${N > 1 ? h + ' kolu' : 'Balkon'}</legend><div class="alanlar">${num('L', 'Boy, dıştan dışa (cm)', k.L / 10, 30, 1200, 'any')}${num('n', 'Kanat sayısı', k.n, 1, NMAX)}
+      <fieldset class="kolk"><legend>${N > 1 ? h + ' kolu' : 'Balkon'}</legend><div class="alanlar">${num('L', 'Boy, dıştan dışa (cm)', k.L / 10, 30, 1200, 'any')}${num('n', 'Cam (kanat) sayısı', k.n, 1, NMAX)}
       <label class="a" for="k${i}-yon">Açılma<select id="k${i}-yon" data-i="${i}" data-k="yon">${Object.entries(Hesap.YON).map(([a, b]) => `<option value="${a}"${a === k.yon ? ' selected' : ''}>${b}</option>`).join('')}</select></label>${k.yon === 'iki' ? num('solN', 'Sola toplanan kanat', k.solN, 0, k.n) : ''}</div>
       <details data-i="${i}"${acik.has(String(i)) ? ' open' : ''}><summary>Kanatları tek tek ayarla</summary><p class="notc" style="margin:0 0 10px">Boş bırakılan cam enleri kalan yeri eşit paylaşır.</p><div class="knt">${Array.from({ length: k.n }, (_, j) => `<div><label class="a" for="k${i}e${j}">${h}${j + 1} cam eni (mm)<input id="k${i}e${j}" data-i="${i}" data-j="${j}" data-k="en" type="number" inputmode="decimal" min="100" max="2000" step="any" value="${k.en[j] || ''}" placeholder="eşit"></label><label class="sec" for="k${i}s${j}"><input type="checkbox" id="k${i}s${j}" data-i="${i}" data-j="${j}" data-k="sabit"${k.sabit.includes(j) ? ' checked' : ''}>Sabit</label></div>`).join('')}</div></details>
       ${N > 1 ? `<button type="button" data-kolsil="${i}">${h} kolunu sil</button>` : ''}</fieldset>`; }).join('');
-    $('kol-ekle').disabled = N >= KOLMAX; for (const [a, v] of [['cephe', N], ['takim', d.takim]]) if (document.activeElement !== $(a)) { $(a).value = v; $(a).removeAttribute('aria-invalid'); }
+    $('kol-ekle').disabled = N >= KOLMAX; for (const [a, v] of [['cephe', N], ['takim', d.takim], ['camsay', d.kollar.reduce((t, k) => t + k.n, 0)]]) if (document.activeElement !== $(a)) { $(a).value = v; $(a).removeAttribute('aria-invalid'); }
   }
   $('sekil').onclick = e => { const q = Hesap.SEKIL[e.target.dataset.sekil]; if (!q) return; const o = kopyala(d); d.kollar = q.kollar(); d.acilar = [...q.acilar]; if (yenile(o)) { kolFormu(); delikFormu(); $('sekil').querySelector('[aria-pressed=true]')?.focus(); sahne?.git($('sahne').dataset.g || 'dis'); } };
   for (const [a, mx, ad] of [['cephe', KOLMAX, 'Cephe sayısı'], ['takim', TMAX, 'Balkon adedi']]) $(a).addEventListener('input', e => {
     const v = parseFloat(e.target.value), ok = Number.isInteger(v) && v >= 1 && v <= mx; e.target.setAttribute('aria-invalid', !ok); if (!ok) { $('uyari').textContent = `${ad} 1 ile ${mx} arasında tam sayı olmalı.`; return; }
     if (a === 'takim') d.takim = v; else { Object.assign(d, Hesap.cephe(d.kollar, d.acilar, v)); kolFormu(); delikFormu(); } gecik();
+  });
+  const kanatKoy = (q, v) => { q.n = v; q.en = Array.from({ length: v }, (_, x) => q.en[x] || 0); q.sabit = q.sabit.filter(x => x < v); q.solN = Math.ceil(v / 2); };
+  $('camsay').addEventListener('input', e => {
+    const v = parseFloat(e.target.value), N = d.kollar.length, ok = Number.isInteger(v) && v >= N && v <= N * NMAX; e.target.setAttribute('aria-invalid', !ok);
+    if (!ok) { $('uyari').textContent = `Toplam cam sayısı ${N} ile ${N * NMAX} arasında olmalı; her kolda en az bir cam olur.`; return; }
+    Hesap.camDagit(d.kollar, v, NMAX).forEach((a, i) => { if (a !== d.kollar[i].n) kanatKoy(d.kollar[i], a); }); kolFormu(); delikFormu(); gecik();
   });
   $('kol-ekle').onclick = () => { const bos = 180 - d.acilar.reduce((t, a) => t + 180 - a, 0); d.kollar.push(Hesap.kol(1000, 2, 'sag')); d.acilar.push(180 - (bos >= 1 ? Math.min(90, Math.floor(bos)) : 90)); kolFormu(); delikFormu(); yaz(); sakla(); $(`k${d.kollar.length - 1}-L`).focus(); };
   $('kollar').addEventListener('click', e => { const i = +e.target.dataset.kolsil; if (e.target.dataset.kolsil === undefined) return; d.kollar.splice(i, 1); d.acilar.splice(Math.max(0, i - 1), 1); d.delikler = d.delikler.filter(q => q.kanat[0] !== Hesap.HARF[i]).map(q => ({ ...q, kanat: Hesap.HARF.indexOf(q.kanat[0]) > i ? Hesap.HARF[Hesap.HARF.indexOf(q.kanat[0]) - 1] + q.kanat.slice(1) : q.kanat })); kolFormu(); delikFormu(); yaz(); sakla(); $('kol-ekle').focus(); });
@@ -83,7 +89,7 @@
     else if (k === 'aci') { if (hata(aralik(v, 60, 179), 'Köşe açısı 60 ile 179 derece arasında olmalı.')) return; d.acilar[i - 1] = v; }
     else if (k === 'L') { if (hata(aralik(v, 30, 1200), 'Kol boyu 30 ile 1200 cm arasında olmalı.')) return; q.L = Math.round(v * 100) / 10; }
     else if (k === 'solN') { if (hata(Number.isInteger(v) && aralik(v, 0, q.n), `Sola toplanan kanat 0 ile ${q.n} arasında olmalı.`)) return; q.solN = v; }
-    else { if (hata(Number.isInteger(v) && aralik(v, 1, NMAX), `Kanat sayısı 1 ile ${NMAX} arasında olmalı.`)) return; q.n = v; q.en = Array.from({ length: v }, (_, x) => q.en[x] || 0); q.sabit = q.sabit.filter(x => x < v); q.solN = Math.ceil(v / 2); kolFormu(); delikFormu(); $(e.target.id).focus(); }
+    else { if (hata(Number.isInteger(v) && aralik(v, 1, NMAX), `Cam sayısı 1 ile ${NMAX} arasında olmalı.`)) return; kanatKoy(q, v); kolFormu(); delikFormu(); $(e.target.id).focus(); }
     gecik();
   });
 
