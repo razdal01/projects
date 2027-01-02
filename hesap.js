@@ -72,6 +72,11 @@
       const g = Math.max(...k.kanatlar.map(q => q.cam)); if (g > p.maxEn) uyari.push(`${k.ad} kolunda cam ${g} mm; en geniş kanat sınırı ${p.maxEn} mm. Kanat sayısını artırın.`);
       if (i && kollar[i - 1].kanatlar.some(q => q.yigin === 'sag') && k.kanatlar.some(q => q.yigin === 'sol')) uyari.push(`${kollar[i - 1].ad} ve ${k.ad} aynı köşede toplanıyor; kanatlar çakışır. Birinin yönünü değiştirin.`);
     });
+    /* 90° köşede kapaklar farklıysa camlar binmeli durur: büyük kapak köşeyi kapatır (+1), küçük kapak ona dayanır (−1). Aynıysa açıortayda birleşir (0). */
+    S.acilar.slice(0, N - 1).forEach((aci, i) => {
+      const a = kollar[i].sag, b = kollar[i + 1].sol, k = a.kap === 'kucuk' ? a : b, olur = aci === 90 && a.kap !== b.kap && k.pay - p.kasaG / 2 > p.bazaG / 2 + .5;
+      a.bin = olur ? (a.kap === 'buyuk' ? 1 : -1) : 0; b.bin = olur ? -a.bin : 0;
+    });
     S.acilar.slice(0, N - 1).forEach((aci, i) => { // iki bazanın uçları köşede birbirine giriyor mu
       const r = aci * Math.PI / 180, o = p.kasaG / 2 * cot(aci / 2), w = p.bazaG / 2, u1 = kollar[i].sag.pay - o, u2 = kollar[i + 1].sol.pay - o, b = (x, y) => x * Math.cos(r) + w * Math.sin(r) > y + .5;
       if (b(u1, u2) && b(u2, u1)) uyari.push(`${kollar[i].ad}–${kollar[i + 1].ad} köşesinde iki baza birbirine değiyor; bir tarafa küçük kapak seçin.`);

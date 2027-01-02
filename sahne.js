@@ -231,11 +231,12 @@
         for (const z of [-1, 1]) for (const yy of [bh - .006, kh - bh - .001]) kutu(L, yy, z > 0 ? ck / 2 : -fz, S, yy + .0075, z > 0 ? fz : -ck / 2, mt.koyu, a, false);
         // Düşey kenarlar: tek camda şeffaf fitil, ısıcamda alüminyum çıta; köşede açıortaya kadar gönyeli
         const kenar = (x, s, e, u) => {
-          const kose = e == null, boy = (kose ? u.pay - p.kasaG / 2 * u.c : e) * M, ic = p.cita ? p.citaGir * M : .006, r = p.cita ? bg / 2 : .007, y0 = bh + .001, y1 = kh - bh - .001;
-          const G2 = (x0, x1, z0, z1, yy0, yy1, m, golge) => { const q = kutu(Math.min(x0, x1), yy0, z0, Math.max(x0, x1), yy1, z1, m, a, golge); if (kose) { const b = q.geometry.attributes.position, uc = x1, mx = q.position.x, mz = q.position.z; for (let i = 0; i < b.count; i++) if (Math.abs(b.getX(i) + mx - uc) < 1e-6) b.setX(i, b.getX(i) - s * (b.getZ(i) + mz) * u.c); q.geometry.computeVertexNormals(); } return q; };
-          if (!p.cita) { if (kose || e > .5) G2(x - s * ic, x + s * boy, -r, r, y0, y1, mt.fitil, false).renderOrder = 4; }
-          else { G2(x, x + s * boy, -r, r, y0, y1, mt.alu, true); for (const z of [-1, 1]) kutu(Math.min(x, x - s * ic), y0, z > 0 ? ck / 2 : -r, Math.max(x, x - s * ic), y1, z > 0 ? r : -ck / 2, mt.alu, a); }
-          for (const yy of [0, kh - bh]) if (kose || e > .5) G2(x, x + s * boy, -bg / 2 + .0005, bg / 2 - .0005, yy + .0005, yy + bh - .0005, mt.kapak, false); // baza kapağı
+          const kose = e == null, egik = kose && !u.bin, uz = y => ((kose ? u.pay - p.kasaG / 2 * u.c : e) * M) + (kose ? u.bin * y : 0), // binmeli köşede büyük kapak komşunun üstünü örter, küçük ona dayanır
+             ic = p.cita ? p.citaGir * M : .006, r = p.cita ? bg / 2 : .007, y0 = bh + .001, y1 = kh - bh - .001;
+          const G2 = (x0, x1, z0, z1, yy0, yy1, m, golge) => { const q = kutu(Math.min(x0, x1), yy0, z0, Math.max(x0, x1), yy1, z1, m, a, golge); if (egik) { const b = q.geometry.attributes.position, uc = x1, mx = q.position.x, mz = q.position.z; for (let i = 0; i < b.count; i++) if (Math.abs(b.getX(i) + mx - uc) < 1e-6) b.setX(i, b.getX(i) - s * (b.getZ(i) + mz) * u.c); q.geometry.computeVertexNormals(); } return q; };
+          if (!p.cita) { if (kose || e > .5) G2(x - s * ic, x + s * uz(r), -r, r, y0, y1, mt.fitil, false).renderOrder = 4; }
+          else { G2(x, x + s * uz(r), -r, r, y0, y1, mt.alu, true); for (const z of [-1, 1]) kutu(Math.min(x, x - s * ic), y0, z > 0 ? ck / 2 : -r, Math.max(x, x - s * ic), y1, z > 0 ? r : -ck / 2, mt.alu, a); }
+          for (const yy of [0, kh - bh]) if (kose || e > .5) G2(x, x + s * uz(bg / 2), -bg / 2 + .0005, bg / 2 - .0005, yy + .0005, yy + bh - .0005, mt.kapak, false); // baza kapağı
         };
         kenar(L, -1, q.eSol, k.sol); kenar(S, 1, q.eSag, k.sag);
         for (const x of [L + .05, S - .05]) for (const yy of [-.004, kh + .004]) { // teker ve kılavuz

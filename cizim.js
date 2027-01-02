@@ -150,21 +150,23 @@
   function koseDetay(R, no) {
     const { p } = R, g = p.kasaG, o = g / 2, f = 7, L = 168, aci = R.acilar[no], a = (180 - aci) * Math.PI / 180, A = R.kollar[no], B = R.kollar[no + 1], c = B.sol.c, pay = A.sag.pay;
     const B0 = yerel([0, 0], { v: [1, 0], n: [0, 1] }), A0 = yerel([0, 0], { v: [-Math.cos(a), Math.sin(a)], n: [Math.sin(a), Math.cos(a)] }); let s = '';
-    for (const [N, pay] of [[A0, A.sag.pay], [B0, B.sol.pay]]) {
+    for (const [N, { pay, bin }] of [[A0, A.sag], [B0, B.sol]]) {
+      // uc(k): köşe parçasının iki kenarı; binmeli köşede düz, aynı kapaklarda açıortayda gönyeli
+      const uc = k => bin ? [o - bin * k, o - bin * k] : [(o - k) * c, (o + k) * c], parca = (k, u, s) => { const [x0, x1] = uc(k); return `<path class="${s}" d="${yol([N(x0, o - k), N(u, o - k), N(u, o + k), N(x1, o + k)])}"/>`; };
       s += `<path class="kasa" d="${yol([N(0, 0), N(L, 0), N(L, g), N(g * c, g)])}"/><path class="ince" d="${yol([N((o - 12) * c, o - 12), N(L, o - 12)], false)}${yol([N((o + 12) * c, o + 12), N(L, o + 12)], false)}"/>`;
       s += `<path class="baza" d="${yol([N(pay, o - p.bazaG / 2), N(L, o - p.bazaG / 2), N(L, o + p.bazaG / 2), N(pay, o + p.bazaG / 2)])}"/>` + camKes(N, pay, L + (p.bosluk ? 9 : 0), o, p, 'camd');
       const k = p.cita ? p.bazaG / 2 : p.cam / 2 + 2, u = pay + (p.cita ? p.citaGir : 5);
-      s += `<path class="${p.cita ? 'citad' : 'kfit'}" d="${yol([N((o - k) * c, o - k), N(u, o - k), N(u, o + k), N((o + k) * c, o + k)])}"/>`;
+      if (!p.cita) s += parca(p.bazaG / 2, pay, 'kapakd'); s += parca(k, u, p.cita ? 'citad' : 'kfit');
     }
     s += `<path class="gonye" d="${yol([[0, 0], [g * c, g]], false)}"/>` + egik(B0(o * c, 0), B0(B.sol.pay, 0), 0, -1, 1, 10, sayi(B.sol.pay - o * c), f) + egik(A0(o * c, 0), A0(pay, 0), -Math.sin(a), -Math.cos(a), 1, 10, sayi(pay - o * c), f);
     const X = 92 + Math.max(0, 150 / Math.tan(aci * Math.PI / 180)), q = (N, x, z, y, t) => { const w = N(x, z); return ok(+w[0].toFixed(1), +w[1].toFixed(1), X, y, t, f); };
-    s += q(B0, (g - 4) * c, g - 4, 74, `${sayi((180 - aci) / 2)}° gönye kesim`) + q(A0, (o + 2) * c + 3, o + 2, 92, p.cita ? `${sayi(aci)}° köşe çıtası` : `Şeffaf ${sayi(aci)}° köşe fitili`) + q(A0, pay + 40, o + p.bazaG / 2 - 1.5, 110, 'Kanat bazası') + q(A0, pay + 58, o + p.cam / 2 - 2, 128, p.bosluk ? `${sayi(p.cam)} mm ısıcam` : `${sayi(p.cam)} mm cam`) + q(A0, pay + 74, g - 3, 146, 'Kasa');
+    s += q(B0, (g - 4) * c, g - 4, 74, `${sayi((180 - aci) / 2)}° gönye kesim`) + q(A0, (o + 2) * c + 3, o + 2, 92, p.cita ? `${sayi(aci)}° köşe çıtası` : `Şeffaf ${sayi(aci)}° köşe fitili`) + q(A0, (o + pay) / 2 + 3, o + p.bazaG / 2 - 1.5, 110, `${A.sag.kap === 'buyuk' ? 'Büyük' : 'Küçük'} kapak (${A.ad} kolu)`) + q(A0, pay + 50, o + p.cam / 2 - 2, 128, p.bosluk ? `${sayi(p.cam)} mm ısıcam` : `${sayi(p.cam)} mm cam`) + q(A0, pay + 70, g - 3, 146, 'Kasa');
     const son = A0(L, o), u = A0(L, 0), v = A0(L, g); s += yazi(L + (p.bosluk ? 12 : 3), o + 2.5, B.kanatlar[0].kod, f) + yazi(son[0] - Math.cos(a) * (p.bosluk ? 18 : 9), son[1] + Math.sin(a) * (p.bosluk ? 18 : 9) + 2, A.kanatlar.at(-1).kod, f, '', 'text-anchor="middle"') + yazi(-16, -22, 'Dış köşe', f);
     const x0 = Math.min(-26, u[0], v[0]) - 14, y1 = Math.max(156, u[1], v[1], son[1]) + 28;
     return svg(x0, -32, Math.max(L + 32, X + 100) - x0, y1 + 32, `${sayi(aci)} derece köşe birleşimi, üstten`, s, 340);
   }
   const kapAd = k => k === 'buyuk' ? 'büyük' : 'küçük', koseTip = (R, i) => [R.acilar[i], R.kollar[i].sag.kap, R.kollar[i + 1].sol.kap].join();
-  const kose = R => R.acilar.map((a, i) => R.acilar.findIndex((_, j) => koseTip(R, j) === koseTip(R, i)) === i ? `<figure class="y"><figcaption><h3>Köşe birleşimi, ${sayi(a)}°</h3><p>${R.kollar[i].ad} kolunda ${kapAd(R.kollar[i].sag.kap)}, ${R.kollar[i + 1].ad} kolunda ${kapAd(R.kollar[i + 1].sol.kap)} kapak. Kırmızı ölçü, köşe ekseninden cama kalan paydır.</p></figcaption><div class="scroll">${koseDetay(R, i)}</div></figure>` : '').join('');
+  const kose = R => R.acilar.map((a, i) => R.acilar.findIndex((_, j) => koseTip(R, j) === koseTip(R, i)) === i ? `<figure class="y"><figcaption><h3>Köşe birleşimi, ${sayi(a)}°</h3><p>${R.kollar[i].ad} kolunda ${kapAd(R.kollar[i].sag.kap)}, ${R.kollar[i + 1].ad} kolunda ${kapAd(R.kollar[i + 1].sol.kap)} kapak. ${R.kollar[i].sag.bin ? 'Büyük kapaklı taraf köşeyi kapatır, küçük kapaklı taraf ona dayanır. ' : ''}Kırmızı ölçüler kapak payıdır.</p></figcaption><div class="scroll">${koseDetay(R, i)}</div></figure>` : '').join('');
 
   window.Cizim = { plan, gorunus, delikli, dusKesit, kose, sayi };
 })();
